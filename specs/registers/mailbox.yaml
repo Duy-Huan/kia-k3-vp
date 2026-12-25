@@ -1,0 +1,14 @@
+ip: mailbox
+title: "K3x Dual-Core IPC Mailbox (AP <-> RT24)"
+subsystem: sysctl_sub
+standard_ref: "Golden Spec k3x_mailbox + ARM Message Handling Unit v2 (MHUv2) Doorbell Architecture"
+base_addr: "0x10010000"
+registers:
+  - { name: MSG_AP2RT,  offset: 0x00, width: 32, access: RW,  reset: 0x00000000, desc: "32-bit payload register from AP Cluster to RT24" }
+  - { name: MSG_RT2AP,  offset: 0x04, width: 32, access: RW,  reset: 0x00000000, desc: "32-bit payload register from RT24 to AP Cluster" }
+  - { name: DOORBELL,   offset: 0x08, width: 32, access: WO,  reset: 0x00000000, desc: "Bit0: Ring RT24 IRQ; Bit1: Ring AP IRQ" }
+  - { name: IRQ_STAT,   offset: 0x0C, width: 32, access: W1C, reset: 0x00000000, desc: "Bit0: RT24 IRQ pending; Bit1: AP IRQ pending (Write-1-to-Clear)" }
+  - { name: IRQ_MASK,   offset: 0x10, width: 32, access: RW,  reset: 0x00000003, desc: "Bit0: Enable RT24 IRQ output; Bit1: Enable AP IRQ output" }
+  - { name: AP2RT_DATA0,offset: 0x14, width: 32, access: RW,  reset: 0x00000000, desc: "Extended shared payload slot 0 (AP -> RT24)" }
+  - { name: RT2AP_DATA0,offset: 0x18, width: 32, access: RW,  reset: 0x00000000, desc: "Extended shared payload slot 0 (RT24 -> AP)" }
+  - { name: VERSION_ID, offset: 0xFC, width: 32, access: RO,  reset: 0x4B330100, desc: "Mailbox IP Revision ('K3' v1.0)" }

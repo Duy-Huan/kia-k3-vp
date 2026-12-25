@@ -1,0 +1,18 @@
+ip: iommu
+title: "K3x RISC-V IOMMU (TLM Address Translator)"
+subsystem: hsio_sub
+standard_ref: "RISC-V IOMMU Architecture Specification v1.0 (Capabilities, DDTP, Command/Fault Queues, Direct Mapping)"
+base_addr: "0x1A000000"
+registers:
+  - { name: CAPABILITIES_LO, offset: 0x000, width: 32, access: RO,  reset: 0x00000310, desc: "RISC-V IOMMU v1.0 Capabilities [31:0] (Version=1.0, Sv39=1, Sv48=1)" }
+  - { name: CAPABILITIES_HI, offset: 0x004, width: 32, access: RO,  reset: 0x00000001, desc: "RISC-V IOMMU v1.0 Capabilities [63:32] (MSI_FLAT=1)" }
+  - { name: FCTL,            offset: 0x008, width: 32, access: RW,  reset: 0x00000000, desc: "Feature Control (Bit0: BE, Bit1: WSI, Bit2: GXL)" }
+  - { name: DDTP_LO,         offset: 0x010, width: 32, access: RW,  reset: 0x00000000, desc: "Device Directory Table Pointer [31:0] (Bits[3:0]=IOMMU_MODE: 0=Off, 1=Bare/Bypass, 2=1LVL)" }
+  - { name: DDTP_HI,         offset: 0x014, width: 32, access: RW,  reset: 0x00000000, desc: "Device Directory Table Pointer [63:32]" }
+  - { name: IPSR,            offset: 0x054, width: 32, access: W1C, reset: 0x00000000, desc: "Interrupt Pending Status Register (Bit0: CIP, Bit1: FIP, Bit2: PMIP, Bit3: PIP)" }
+  - { name: FAULT_ADDR_LO,   offset: 0x060, width: 32, access: RO,  reset: 0x00000000, desc: "Last faulting IOVA [31:0]" }
+  - { name: FAULT_ADDR_HI,   offset: 0x064, width: 32, access: RO,  reset: 0x00000000, desc: "Last faulting IOVA [63:32]" }
+  - { name: TLB_IOVA_BASE,   offset: 0x100, width: 32, access: RW,  reset: 0x00000000, desc: "Direct Translation Entry IOVA Base (4KB aligned) for fast Pre-RTL TLM remap" }
+  - { name: TLB_PA_BASE,     offset: 0x104, width: 32, access: RW,  reset: 0x00000000, desc: "Direct Translation Entry PA Base (4KB aligned)" }
+  - { name: TLB_SIZE,        offset: 0x108, width: 32, access: RW,  reset: 0x00000000, desc: "Direct Translation Window Size in bytes" }
+  - { name: TLB_CTRL,        offset: 0x10C, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: ENTRY_VALID; Bit1: WRITE_ALLOW; Bit2: READ_ALLOW" }

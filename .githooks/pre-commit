@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Block direct commits on main
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+if [[ "${BRANCH}" == "main" ]]; then
+  echo "[pre-commit] ERROR: Direct commits to 'main' are strictly forbidden!"
+  echo "Use a worktree branch from 'dev' and let the main-branch release agent merge."
+  exit 1
+fi
+
+# 2. Block modification of golden_spec/k3x_systemc_vcml_qemu_architecture.html
+EXPECTED_GOLDEN_SHA="b9d5b9486bf89918e1e8eb750f5da390965b966832ef30adc406b0d815f28aed"
+if [[ -f golden_spec/k3x_systemc_vcml_qemu_architecture.html ]]; then
+  ACTUAL_SHA="$(sha256sum golden_spec/k3x_systemc_vcml_qemu_architecture.html | awk '{print $1}')"
+  if [[ "${ACTUAL_SHA}" != "${EXPECTED_GOLDEN_SHA}" ]]; then
+    echo "[pre-commit] ERROR: golden_spec/k3x_systemc_vcml_qemu_architecture.html SHA256 mismatch!"
+    exit 1
+  fi
+fi
+
+# 3. Block forbidden binary extensions, build/ files, and files > 2 MB
+MAX_BYTES=$((2 * 1024 * 1024))
+while IFS= read -r -d '' file; do
+  if [[ "${file}" == build/* || "${file}" == release/* || "${file}" == m5out/* ]]; then
+    echo "[pre-commit] ERROR: Build/output path '${file}' must not be committed."
+    exit 1
+  fi
+  case "${file}" in
+    *.img|*.qcow2|*.bin|*.elf|*.dtb|*.o|*.so|*.so.*|*.a|*.tar|*.tar.*|*.zst|*.zip)
+      echo "[pre-commit] ERROR: Forbidden binary file '${file}' staged for commit."
+      exit 1
+      ;;
+  esac
+  if [[ -f "${file}" ]]; then
+    SIZE="$(wc -c < "${file}")"
+    if (( SIZE > MAX_BYTES )); then
+      echo "[pre-commit] ERROR: File '${file}' exceeds 2 MB limit (${SIZE} bytes)."
+      exit 1
+    fi
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACM -z)
+
+exit 0

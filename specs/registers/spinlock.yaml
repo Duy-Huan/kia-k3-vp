@@ -1,0 +1,10 @@
+ip: spinlock
+title: "K3x 32-Channel Hardware Spinlock"
+subsystem: sysctl_sub
+standard_ref: "Linux Kernel hwspinlock / TI OMAP Hardware Spinlock Specification"
+base_addr: "0x10020000"
+registers:
+  - { name: SYSCONFIG,  offset: 0x000, width: 32, access: RW,  reset: 0x00000000, desc: "Bit1: SOFTRESET (self-clearing, releases all 32 locks)" }
+  - { name: SYSSTATUS,  offset: 0x004, width: 32, access: RO,  reset: 0x00000001, desc: "Bit0: RESETDONE (1 = ready); Bits[31:16] = lock count (32)" }
+  - { name: LOCK_STATE, offset: 0x008, width: 32, access: RO,  reset: 0x00000000, desc: "32-bit bitmap of currently taken hardware spinlocks" }
+  - { name: LOCK_0_31,  offset: 0x800, width: 32, access: RW,  reset: 0x00000000, desc: "32 lock registers (0x800..0x87C): Read returns 0 & sets taken=1 if free, else returns 1; Write 0 releases lock" }

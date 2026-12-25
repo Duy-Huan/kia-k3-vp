@@ -1,0 +1,42 @@
+# Build & Runtime Outputs (ALL generated artifacts MUST stay under build/)
+build/
+release/
+m5out/
+.cache/
+.ccache/
+__pycache__/
+*.pyc
+*.pyo
+
+# Binary & Disk Images (STRICTLY FORBIDDEN in Git)
+*.img
+*.qcow2
+*.bin
+*.elf
+*.dtb
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.gcda
+*.gcno
+*.gcov
+*.info
+*.tar
+*.tar.gz
+*.tar.xz
+*.tar.zst
+*.zst
+*.zip
+
+# IDE & OS temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+compile_commands.json
+CMakeUserPresets.json

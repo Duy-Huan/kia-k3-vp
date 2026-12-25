@@ -1,0 +1,357 @@
+# K3x Series AI CPU Virtual Platform — 64-bit Memory Map Specification
+# Single Source of Truth synchronized with golden_spec/k3x_systemc_vcml_qemu_architecture.html
+# NEVER hardcode these addresses in C++; run scripts/gen_specs.py instead.
+
+version: "1.0.0"
+address_width_bits: 64
+quantum_us: 50
+
+regions:
+  - name: BOOT_ROM
+    base: 0x00000000
+    size: 0x00020000 # 128 KB
+    subsystem: memory
+    model: vcml::generic::memory
+    access: RO
+    dmi: true
+    description: "Boot ROM / Internal ROM (Reset Vector)"
+
+  - name: INT_SRAM
+    base: 0x00100000
+    size: 0x00080000 # 512 KB
+    subsystem: memory
+    model: vcml::generic::memory
+    access: RW
+    dmi: true
+    description: "Internal SRAM for SPL / OpenSBI / Zephyr early boot"
+
+  - name: TCM_CLUSTER_C
+    base: 0x00400000
+    size: 0x00180000 # 1.5 MB
+    subsystem: memory
+    model: vcml::generic::memory
+    access: RW
+    dmi: true
+    description: "Cluster C (2x A100) Tightly Coupled Memory (1.5 MB)"
+
+  - name: TCM_CLUSTER_D
+    base: 0x00580000
+    size: 0x00180000 # 1.5 MB
+    subsystem: memory
+    model: vcml::generic::memory
+    access: RW
+    dmi: true
+    description: "Cluster D (2x A100) Tightly Coupled Memory (1.5 MB)"
+
+  - name: QSPI_XIP
+    base: 0x08000000
+    size: 0x01000000 # 16 MB
+    subsystem: connectivity_sub
+    model: vcml::generic::memory
+    access: RO
+    dmi: true
+    description: "QSPI NOR Flash XIP Direct Read Window"
+
+  - name: AIA_APLIC_M
+    base: 0x0C000000
+    size: 0x00008000 # 32 KB
+    subsystem: sysctl_sub
+    model: k3x::k3x_aplic
+    access: RW
+    dmi: false
+    description: "RISC-V AIA APLIC Machine Domain (RISC-V AIA Spec v1.0 Ch. 4)"
+
+  - name: AIA_APLIC_S
+    base: 0x0D000000
+    size: 0x00008000 # 32 KB
+    subsystem: sysctl_sub
+    model: k3x::k3x_aplic
+    access: RW
+    dmi: false
+    description: "RISC-V AIA APLIC Supervisor Domain (RISC-V AIA Spec v1.0 Ch. 4)"
+
+  - name: CLINT_AP
+    base: 0x0E000000
+    size: 0x00010000 # 64 KB
+    subsystem: sysctl_sub
+    model: vcml::riscv::clint
+    access: RW
+    dmi: false
+    description: "AP Cluster CLINT (mtime / mtimecmp / msip for 6 harts)"
+
+  - name: PMU
+    base: 0x10000000
+    size: 0x00001000 # 4 KB
+    subsystem: sysctl_sub
+    model: k3x::k3x_pmu
+    access: RW
+    dmi: false
+    description: "Main PMU, Clock/Reset/PLL/XTALOSC, WDOG (SP805), T-Sensor"
+
+  - name: RTC
+    base: 0x10004000
+    size: 0x00001000 # 4 KB
+    subsystem: sysctl_sub
+    model: vcml::timers::rtc1742
+    access: RW
+    dmi: false
+    description: "Real-Time Clock (DS1742 VCML Built-in)"
+
+  - name: MAILBOX
+    base: 0x10010000
+    size: 0x00001000 # 4 KB
+    subsystem: sysctl_sub
+    model: k3x::k3x_mailbox
+    access: RW
+    dmi: false
+    description: "Dual-Core AP <-> RT24 IPC Doorbell Mailbox (ARM MHUv2 + Golden Spec)"
+
+  - name: SPINLOCK
+    base: 0x10020000
+    size: 0x00001000 # 4 KB
+    subsystem: sysctl_sub
+    model: k3x::k3x_spinlock
+    access: RW
+    dmi: false
+    description: "32-Channel Hardware Spinlock (Linux hwspinlock / OMAP convention)"
+
+  - name: SYSTEM_DMA
+    base: 0x10030000
+    size: 0x00001000 # 4 KB
+    subsystem: sysctl_sub
+    model: k3x::k3x_dma
+    access: RW
+    dmi: false
+    description: "System DMA Engine (4-Ch TLM Initiator, ARM PL330/AXI-DMA convention)"
+
+  - name: CIPHERS
+    base: 0x11000000
+    size: 0x00010000 # 64 KB (within 4 MB Security window)
+    subsystem: sysctl_sub
+    model: k3x::k3x_ciphers
+    access: RW
+    dmi: false
+    description: "Security, Efuse & Ciphers (TRNG/AES/SHA/ECC/RSA/SM2-4 via OpenSSL 3)"
+
+  - name: LSIO_BASE
+    base: 0x12000000
+    size: 0x01000000 # 16 MB APB Sub-Bus
+    subsystem: lsio_sub
+    model: vcml::generic::bus
+    access: RW
+    dmi: false
+    description: "Low Speed I/O APB Bridge (11xUART, 4xSPI, 7xI2C, 2xSDIO, 5xCAN-FD, 132xGPIO, 6xI2S, 20xPWM, 2xIR-RX, eSPI)"
+    subregions:
+      - { name: UART0,      offset: 0x000000, size: 0x001000, model: vcml::serial::uart, desc: "UART0 (AP Console)" }
+      - { name: UART1_10,   offset: 0x001000, size: 0x00A000, model: vcml::serial::uart, desc: "UART1..UART10 (10x 4KB)" }
+      - { name: SPI0_3,     offset: 0x010000, size: 0x004000, model: vcml::spi::ocspi,   desc: "4x SPI Master" }
+      - { name: I2C0_6,     offset: 0x020000, size: 0x007000, model: vcml::i2c::ocores,  desc: "7x I2C Master" }
+      - { name: SDIO0_1,    offset: 0x030000, size: 0x002000, model: vcml::sd::sdhci,    desc: "2x SDIO Controller" }
+      - { name: CAN0_4,     offset: 0x040000, size: 0x005000, model: k3x::k3x_canfd,     desc: "5x CAN-FD Controller" }
+      - { name: GPIO_BANKS, offset: 0x050000, size: 0x005000, model: vcml::gpio::mmgpio, desc: "5x 32-bit GPIO Banks (132 active pins)" }
+      - { name: I2S0_5,     offset: 0x080000, size: 0x006000, model: k3x::k3x_i2s,       desc: "6x I2S/PCM (Synopsys dw_i2s)" }
+      - { name: PWM0_19,    offset: 0x090000, size: 0x004000, model: k3x::k3x_pwm,       desc: "20x PWM Channels (OpenTitan pwm)" }
+      - { name: IR_RX0_1,   offset: 0x0A0000, size: 0x002000, model: k3x::k3x_ir_rx,     desc: "2x NEC IR-RX Receiver" }
+      - { name: ESPI,       offset: 0x0B0000, size: 0x001000, model: k3x::k3x_espi,      desc: "eSPI Channel Controller (Intel eSPI)" }
+
+  - name: EMMC
+    base: 0x14000000
+    size: 0x00001000 # 4 KB
+    subsystem: connectivity_sub
+    model: vcml::sd::sdhci
+    access: RW
+    dmi: false
+    description: "eMMC 5.1 / SD 3.0 Host Controller (VCML SDHCI + ADMA2)"
+
+  - name: UFS
+    base: 0x14010000
+    size: 0x00004000 # 16 KB
+    subsystem: connectivity_sub
+    model: k3x::k3x_ufs_ctrl
+    access: RW
+    dmi: false
+    description: "UFS 2.2 Host Controller (JEDEC JESD223D UFSHCI 2.2)"
+
+  - name: QSPI
+    base: 0x14018000
+    size: 0x00001000 # 4 KB
+    subsystem: connectivity_sub
+    model: k3x::k3x_qspi
+    access: RW
+    dmi: false
+    description: "QSPI NOR/NAND Flash Controller (Chipyard/SiFive QSPI)"
+
+  - name: GMAC0
+    base: 0x14020000
+    size: 0x00001000 # 4 KB
+    subsystem: connectivity_sub
+    model: k3x::k3x_tsn_gmac
+    access: RW
+    dmi: false
+    description: "GMAC0 with TSN IEEE 1588 PTP PHC"
+
+  - name: GMAC1
+    base: 0x14021000
+    size: 0x00001000 # 4 KB
+    subsystem: connectivity_sub
+    model: k3x::k3x_tsn_gmac
+    access: RW
+    dmi: false
+    description: "GMAC1 with TSN IEEE 1588 PTP PHC"
+
+  - name: GMAC2
+    base: 0x14022000
+    size: 0x00001000 # 4 KB
+    subsystem: connectivity_sub
+    model: k3x::k3x_tsn_gmac
+    access: RW
+    dmi: false
+    description: "GMAC2 with TSN IEEE 1588 PTP PHC"
+
+  - name: USB2_HOST
+    base: 0x14030000
+    size: 0x00004000 # 16 KB
+    subsystem: connectivity_sub
+    model: k3x::k3x_usb_ctrl
+    access: RW
+    dmi: false
+    description: "USB 2.0 EHCI/OHCI Host Controller"
+
+  - name: DPU0
+    base: 0x16000000
+    size: 0x00004000 # 16 KB
+    subsystem: multimedia_sub
+    model: k3x::k3x_dpu
+    access: RW
+    dmi: false
+    description: "Display Controller DPU0 (ARM PL111/DRM simple-fb + vcml::ui::display)"
+
+  - name: DPU1
+    base: 0x16004000
+    size: 0x00004000 # 16 KB
+    subsystem: multimedia_sub
+    model: k3x::k3x_dpu
+    access: RW
+    dmi: false
+    description: "Display Controller DPU1 (ARM PL111/DRM simple-fb + vcml::ui::display)"
+
+  - name: VPU_CSI
+    base: 0x16010000
+    size: 0x00004000 # 16 KB
+    subsystem: multimedia_sub
+    model: k3x::k3x_vpu_csi_stub
+    access: RW
+    dmi: false
+    description: "VPU (H.264/H.265 4K) + 4x MIPI-CSI Frame Injector Stub"
+
+  - name: GPU
+    base: 0x16020000
+    size: 0x00010000 # 64 KB
+    subsystem: multimedia_sub
+    model: k3x::k3x_gpu_stub
+    access: RW
+    dmi: false
+    description: "GPU (OpenCL/OpenGLES/Vulkan) Register & Job-Submit IRQ Stub"
+
+  - name: RCPU_WINDOW
+    base: 0x18000000
+    size: 0x01000000 # 16 MB
+    subsystem: rcpu_sub
+    model: vcml::generic::bus
+    access: RW
+    dmi: false
+    description: "RCPU Always-On Subsystem Window (RT24 SRAM, PLIC, CLINT, R_UART, R_GMAC, R_CAN, R_SPI/IMU, R_I2C/PMIC, R_GPIO)"
+    subregions:
+      - { name: RCPU_SRAM,  offset: 0x000000, size: 0x040000, model: vcml::generic::memory, desc: "RT24 Local SRAM (256 KB)" }
+      - { name: RCPU_PLIC,  offset: 0x100000, size: 0x040000, model: vcml::riscv::plic,     desc: "RT24 Local PLIC" }
+      - { name: RCPU_CLINT, offset: 0x140000, size: 0x010000, model: vcml::riscv::clint,    desc: "RT24 Local CLINT" }
+      - { name: RCPU_UART0, offset: 0x200000, size: 0x001000, model: vcml::serial::uart,    desc: "R_UART0 (Zephyr RT24 Console)" }
+      - { name: RCPU_UART1_5, offset: 0x201000, size: 0x005000, model: vcml::serial::uart,  desc: "R_UART1..5" }
+      - { name: RCPU_GPIO,  offset: 0x210000, size: 0x002000, model: vcml::gpio::mmgpio,    desc: "36x R_GPIO" }
+      - { name: RCPU_I2C,   offset: 0x220000, size: 0x002000, model: vcml::i2c::ocores,     desc: "2x R_I2C (Virtual PMIC)" }
+      - { name: RCPU_SPI,   offset: 0x230000, size: 0x002000, model: vcml::spi::ocspi,      desc: "2x R_SPI (Virtual IMU)" }
+      - { name: RCPU_CAN,   offset: 0x240000, size: 0x005000, model: k3x::k3x_canfd,        desc: "5x R_CAN-FD" }
+      - { name: RCPU_GMAC,  offset: 0x250000, size: 0x001000, model: k3x::k3x_tsn_gmac,     desc: "R_GMAC" }
+      - { name: RCPU_MISC,  offset: 0x260000, size: 0x004000, model: k3x::k3x_rcpu_misc,    desc: "R_PWM(10), R_I2S(2), R_eSPI, Wakeup" }
+
+  - name: IOMMU
+    base: 0x1A000000
+    size: 0x00010000 # 64 KB
+    subsystem: hsio_sub
+    model: k3x::k3x_iommu
+    access: RW
+    dmi: false
+    description: "RISC-V IOMMU v1.0 (Bypass + Sv39/Sv48 IOVA -> PA TLM Translator)"
+
+  - name: USB3_HSIO
+    base: 0x1A020000
+    size: 0x00010000 # 64 KB
+    subsystem: hsio_sub
+    model: k3x::k3x_usb_ctrl
+    access: RW
+    dmi: false
+    description: "USB 3.0 xHCI Subsystem (2x Host, 1x Combo, 1x DRD)"
+
+  - name: PHY_STUBS
+    base: 0x1A100000
+    size: 0x00100000 # 1 MB
+    subsystem: hsio_sub
+    model: k3x::k3x_phy_stubs
+    access: RW
+    dmi: false
+    description: "DDR / SerDes 8-Lane / USB3 / MIPI-DSI / eDP PHY Register Stubs"
+
+  - name: PCIE_ECAM
+    base: 0x20000000
+    size: 0x04000000 # 64 MB ECAM window (within 0x2000_0000..0x2FFF_FFFF)
+    subsystem: hsio_sub
+    model: vcml::pci::root
+    access: RW
+    dmi: false
+    description: "PCIe 3.0 Root Complex ECAM Configuration Space"
+
+  - name: AIA_IMSIC_M
+    base: 0x24000000
+    size: 0x00010000 # 64 KB (6 harts x 4KB interrupt files)
+    subsystem: sysctl_sub
+    model: k3x::k3x_imsic
+    access: RW
+    dmi: false
+    description: "RISC-V AIA IMSIC Machine Interrupt Files (MSI Target)"
+
+  - name: AIA_IMSIC_S
+    base: 0x28000000
+    size: 0x00010000 # 64 KB (6 harts x 4KB interrupt files)
+    subsystem: sysctl_sub
+    model: k3x::k3x_imsic
+    access: RW
+    dmi: false
+    description: "RISC-V AIA IMSIC Supervisor Interrupt Files (MSI Target)"
+
+  - name: UCIE_APERTURE
+    base: 0x40000000
+    size: 0x10000000 # 256 MB Chiplet Aperture (within 1 GB 0x4000_0000 window)
+    subsystem: hsio_sub
+    model: k3x::k3x_ucie_bridge
+    access: RW
+    dmi: false
+    description: "UCIe 64GB/s Chiplet D2D Bridge Registers & Remote Aperture (UCIe 1.1)"
+
+  - name: PCIE_MMIO32
+    base: 0x50000000
+    size: 0x30000000 # 768 MB PCIe MMIO32 Window
+    subsystem: hsio_sub
+    model: vcml::pci::root
+    access: RW
+    dmi: false
+    description: "PCIe 3.0 Root Complex MMIO32 BAR Window"
+
+  - name: LPDDR
+    base: 0x80000000
+    size: 0x10000000 # 256 MB default for fast unit/CI runs (configurable up to 32 GiB via .cfg)
+    max_size: 0x800000000 # 32 GiB architectural max
+    subsystem: memory
+    model: vcml::generic::memory
+    access: RW
+    dmi: true
+    description: "External LPDDR4x/LPDDR5 Main Memory (Host DMI / mmap Fast-Path)"

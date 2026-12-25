@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K3x Security, Efuse &amp; Crypto Ciphers Engine — K3x VP Documentation</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9;
+    --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #2563eb; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --surface2: #1e293b;
+    --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #60a5fa; --code-bg: #020617; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          background: var(--bg); color: var(--text); display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  aside { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
+           position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  aside h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); margin: 0 0 12px; }
+  aside h3 { font-size: 11px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  aside a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none;
+             color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  aside a:hover, aside a.active { background: var(--surface2); color: var(--accent); font-weight: 600; }
+  main { padding: 28px 36px; max-width: 1180px; width: 100%; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+             padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .search-box { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+                 background: var(--surface); color: var(--text); width: 280px; font-size: 13px; }
+  .btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+          background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; background: var(--surface); }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+          background: var(--surface2); padding: 2px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 14px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  h1 { margin-top: 0; font-size: 24px; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 26px; font-size: 18px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+            font-weight: 700; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } }
+</style>
+</head>
+<body>
+<aside>
+  <h2>K3x Series AI CPU VP</h2>
+  <h3>Overview</h3>
+  <a href="../index.html">Home / Navigation</a>
+  <a href="../architecture/system_architecture.html">System Architecture</a>
+  <a href="../architecture/memory_map_io.html">Memory Map &amp; IRQ Routing</a>
+  <a href="../architecture/codesign_and_arch_eval.html">SW/HW Co-Design &amp; gem5 Eval</a>
+  <h3>Subsystems</h3>
+  <a href="../subsystems/computing_unit.html">Computing Unit (X100/A100)</a>
+  <a href="../subsystems/rcpu_subsystem.html">RCPU Subsystem (RT24)</a>
+  <a href="../subsystems/system_control.html">System Control &amp; Security</a>
+  <a href="../subsystems/hsio_subsystem.html">High Speed I/O (HSIO)</a>
+  <a href="../subsystems/connectivity_subsystem.html">Connectivity Subsystem</a>
+  <a href="../subsystems/lsio_subsystem.html">Low Speed I/O (LSIO)</a>
+  <a href="../subsystems/multimedia_subsystem.html">Multimedia &amp; Display</a>
+  <h3>IP Designs</h3>
+  <a href="../ips/aia.html">AIA</a>
+  <a href="../ips/ciphers.html" class="active">CIPHERS</a>
+  <a href="../ips/dma.html">DMA</a>
+  <a href="../ips/dpu.html">DPU</a>
+  <a href="../ips/iommu.html">IOMMU</a>
+  <a href="../ips/lsio_custom.html">LSIO_CUSTOM</a>
+  <a href="../ips/mailbox.html">MAILBOX</a>
+  <a href="../ips/phy_and_mm_stubs.html">PHY_AND_MM_STUBS</a>
+  <a href="../ips/pmu.html">PMU</a>
+  <a href="../ips/spinlock.html">SPINLOCK</a>
+  <a href="../ips/tsn_gmac.html">TSN_GMAC</a>
+  <a href="../ips/ucie.html">UCIE</a>
+  <a href="../ips/ufs_qspi.html">UFS_QSPI</a>
+  <h3>Verification</h3>
+  <a href="../verification/verification_plan.html">Verification &amp; 100% Coverage</a>
+</aside>
+<main>
+  <div class="topbar">
+    <div><span class="badge">Pre-RTL Virtual Platform Docs</span></div>
+    <div>
+      <input class="search-box" id="tableFilter" placeholder="Filter tables (address, register, IRQ)..." />
+      <button class="btn" id="themeBtn">Toggle Dark/Light</button>
+    </div>
+  </div>
+  <article><h1>K3x Security, Efuse &amp; Crypto Ciphers Engine</h1>
+<ul>
+<li><strong>IP Key:</strong> <code>ciphers</code></li>
+<li><strong>Subsystem:</strong> <code>sysctl_sub</code></li>
+<li><strong>Base Address:</strong> <code>0x11000000</code></li>
+<li><strong>Authoritative Standard Reference:</strong> OpenTitan aes/hmac/csrng/otp_ctrl Programming Model backed by OpenSSL 3.x EVP (AES-128-CBC/CTR, SHA-256, SM3, TRNG)</li>
+<li><strong>Unit Test Directory (TDD):</strong> <code>verify/unit/ciphers/</code></li>
+</ul>
+<h2>Register Map</h2>
+<table>
+<thead>
+<tr>
+<th>Register</th>
+<th>Offset</th>
+<th>Width</th>
+<th>Access</th>
+<th>Reset Value</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CTRL</code></td>
+<td><code>0x0000</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>Bit0: START; Bits[3:1]: ALGO (0=AES128-CBC, 1=AES128-CTR, 2=SHA256, 3=SM3); Bit4: DECRYPT; Bit5: IRQ_EN</td>
+</tr>
+<tr>
+<td><code>STAT</code></td>
+<td><code>0x0004</code></td>
+<td>32-bit</td>
+<td><code>RO</code></td>
+<td><code>0x00000001</code></td>
+<td>Bit0: IDLE; Bit1: DONE; Bit2: ERR</td>
+</tr>
+<tr>
+<td><code>IRQ_STAT</code></td>
+<td><code>0x0008</code></td>
+<td>32-bit</td>
+<td><code>W1C</code></td>
+<td><code>0x00000000</code></td>
+<td>Bit0: Crypto Operation Done IRQ (W1C)</td>
+</tr>
+<tr>
+<td><code>SRC_LO</code></td>
+<td><code>0x0010</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>DMA Input Buffer Address [31:0]</td>
+</tr>
+<tr>
+<td><code>SRC_HI</code></td>
+<td><code>0x0014</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>DMA Input Buffer Address [63:32]</td>
+</tr>
+<tr>
+<td><code>DST_LO</code></td>
+<td><code>0x0018</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>DMA Output Buffer Address [31:0]</td>
+</tr>
+<tr>
+<td><code>DST_HI</code></td>
+<td><code>0x001C</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>DMA Output Buffer Address [63:32]</td>
+</tr>
+<tr>
+<td><code>DATA_LEN</code></td>
+<td><code>0x0020</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>Input payload length in bytes (16B multiple for CBC ciphers)</td>
+</tr>
+<tr>
+<td><code>KEY_0_3</code></td>
+<td><code>0x0040</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>128-bit Symmetric Key [0..3] (0x40..0x4C)</td>
+</tr>
+<tr>
+<td><code>IV_0_3</code></td>
+<td><code>0x0050</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>128-bit Initialization Vector [0..3] (0x50..0x5C)</td>
+</tr>
+<tr>
+<td><code>DIGEST_0_7</code></td>
+<td><code>0x0060</code></td>
+<td>32-bit</td>
+<td><code>RO</code></td>
+<td><code>0x00000000</code></td>
+<td>256-bit SHA256/SM3 Digest Output [0..7] (0x60..0x7C)</td>
+</tr>
+<tr>
+<td><code>TRNG_DATA</code></td>
+<td><code>0x0100</code></td>
+<td>32-bit</td>
+<td><code>RO</code></td>
+<td><code>0x00000000</code></td>
+<td>OpenSSL RAND_bytes 32-bit hardware random word</td>
+</tr>
+<tr>
+<td><code>EFUSE_0_7</code></td>
+<td><code>0x0200</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>256-bit OTP Efuse array (Write-Once OR-fuse semantics: bits can only transition 0-&gt;1)</td>
+</tr>
+</tbody>
+</table></article>
+</main>
+<script>
+  document.getElementById('themeBtn').onclick = () => {
+    const d = document.documentElement;
+    d.setAttribute('data-theme', d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+  const filter = document.getElementById('tableFilter');
+  filter.oninput = () => {
+    const q = filter.value.toLowerCase();
+    document.querySelectorAll('table tbody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+</script>
+</body>
+</html>

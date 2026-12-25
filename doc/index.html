@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home — K3x VP Documentation</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9;
+    --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #2563eb; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --surface2: #1e293b;
+    --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #60a5fa; --code-bg: #020617; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          background: var(--bg); color: var(--text); display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  aside { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
+           position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  aside h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); margin: 0 0 12px; }
+  aside h3 { font-size: 11px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  aside a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none;
+             color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  aside a:hover, aside a.active { background: var(--surface2); color: var(--accent); font-weight: 600; }
+  main { padding: 28px 36px; max-width: 1180px; width: 100%; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+             padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .search-box { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+                 background: var(--surface); color: var(--text); width: 280px; font-size: 13px; }
+  .btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+          background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; background: var(--surface); }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+          background: var(--surface2); padding: 2px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 14px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  h1 { margin-top: 0; font-size: 24px; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 26px; font-size: 18px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+            font-weight: 700; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } }
+</style>
+</head>
+<body>
+<aside>
+  <h2>K3x Series AI CPU VP</h2>
+  <h3>Overview</h3>
+  <a href="index.html" class="active">Home / Navigation</a>
+  <a href="architecture/system_architecture.html">System Architecture</a>
+  <a href="architecture/memory_map_io.html">Memory Map &amp; IRQ Routing</a>
+  <a href="architecture/codesign_and_arch_eval.html">SW/HW Co-Design &amp; gem5 Eval</a>
+  <h3>Subsystems</h3>
+  <a href="subsystems/computing_unit.html">Computing Unit (X100/A100)</a>
+  <a href="subsystems/rcpu_subsystem.html">RCPU Subsystem (RT24)</a>
+  <a href="subsystems/system_control.html">System Control &amp; Security</a>
+  <a href="subsystems/hsio_subsystem.html">High Speed I/O (HSIO)</a>
+  <a href="subsystems/connectivity_subsystem.html">Connectivity Subsystem</a>
+  <a href="subsystems/lsio_subsystem.html">Low Speed I/O (LSIO)</a>
+  <a href="subsystems/multimedia_subsystem.html">Multimedia &amp; Display</a>
+  <h3>IP Designs</h3>
+  <a href="ips/aia.html">AIA</a>
+  <a href="ips/ciphers.html">CIPHERS</a>
+  <a href="ips/dma.html">DMA</a>
+  <a href="ips/dpu.html">DPU</a>
+  <a href="ips/iommu.html">IOMMU</a>
+  <a href="ips/lsio_custom.html">LSIO_CUSTOM</a>
+  <a href="ips/mailbox.html">MAILBOX</a>
+  <a href="ips/phy_and_mm_stubs.html">PHY_AND_MM_STUBS</a>
+  <a href="ips/pmu.html">PMU</a>
+  <a href="ips/spinlock.html">SPINLOCK</a>
+  <a href="ips/tsn_gmac.html">TSN_GMAC</a>
+  <a href="ips/ucie.html">UCIE</a>
+  <a href="ips/ufs_qspi.html">UFS_QSPI</a>
+  <h3>Verification</h3>
+  <a href="verification/verification_plan.html">Verification &amp; 100% Coverage</a>
+</aside>
+<main>
+  <div class="topbar">
+    <div><span class="badge">Pre-RTL Virtual Platform Docs</span></div>
+    <div>
+      <input class="search-box" id="tableFilter" placeholder="Filter tables (address, register, IRQ)..." />
+      <button class="btn" id="themeBtn">Toggle Dark/Light</button>
+    </div>
+  </div>
+  <article><h1>K3x Series AI CPU Virtual Platform — Documentation Portal</h1>
+<p>Welcome to the hierarchical design documentation for <strong><code>k3x-vp</code></strong> (Pre-RTL SW/HW Co-Design &amp; Early Architecture Evaluation Virtual Platform).</p>
+<p>Every document in <code>doc/</code> is generated in <strong>both Markdown (<code>.md</code>) and interactive HTML (<code>.html</code>)</strong> from Single Source of Truth YAML specifications under <code>specs/</code>.</p>
+<h2>Quick Links</h2>
+<ul>
+<li><strong>Golden Reference:</strong> <code>golden_spec/k3x_systemc_vcml_qemu_architecture.html</code> (READ-ONLY)</li>
+<li><strong>System Architecture:</strong> <a href="architecture/system_architecture.md">System Architecture</a></li>
+<li><strong>Memory Map &amp; IRQ Routing:</strong> <a href="architecture/memory_map_io.md">Memory Map &amp; IO</a></li>
+<li><strong>SW/HW Co-Design &amp; gem5 Evaluation:</strong> <a href="architecture/codesign_and_arch_eval.md">Co-Design &amp; Pre-RTL Evaluation</a></li>
+<li><strong>Verification Strategy:</strong> <a href="verification/verification_plan.md">Verification &amp; 100% Coverage Plan</a></li>
+</ul>
+<h2>Subsystems (7 Domains)</h2>
+<table>
+<thead>
+<tr>
+<th>Subsystem</th>
+<th>Description</th>
+<th>Document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Computing Unit</td>
+<td>2× Cluster A/B (X100 Big Core) + 2× Cluster C/D (4× A100 + 3 MB TCM)</td>
+<td><a href="subsystems/computing_unit.md">computing_unit</a></td>
+</tr>
+<tr>
+<td>RCPU Subsystem</td>
+<td>Always-On RT24 Real-Time Domain (ZephyrOS, Virtual PMIC/IMU, R_GMAC, 5×R_CAN-FD)</td>
+<td><a href="subsystems/rcpu_subsystem.md">rcpu_subsystem</a></td>
+</tr>
+<tr>
+<td>System Control</td>
+<td>RISC-V AIA (APLIC+IMSIC), Mailbox, Spinlock, DMA, PMU/WDOG/RTC, Ciphers</td>
+<td><a href="subsystems/system_control.md">system_control</a></td>
+</tr>
+<tr>
+<td>High Speed I/O</td>
+<td>RISC-V IOMMU, PCIe 3.0 Root Complex, USB 3.0, UCIe 64GB/s, SerDes/PHY Stubs</td>
+<td><a href="subsystems/hsio_subsystem.md">hsio_subsystem</a></td>
+</tr>
+<tr>
+<td>Connectivity</td>
+<td>eMMC 5.1, UFS 2.2 (UFSHCI), QSPI Flash, 3× GMAC TSN (PTP), USB 2.0</td>
+<td><a href="subsystems/connectivity_subsystem.md">connectivity_subsystem</a></td>
+</tr>
+<tr>
+<td>Low Speed I/O</td>
+<td>APB Bridge: 11×UART, 4×SPI, 7×I2C, 2×SDIO, 5×CAN-FD, 132×GPIO, I2S/PWM/IR/eSPI</td>
+<td><a href="subsystems/lsio_subsystem.md">lsio_subsystem</a></td>
+</tr>
+<tr>
+<td>Multimedia &amp; Display</td>
+<td>DPU0/DPU1 (<code>vcml::ui::display</code>), VPU 4K + 4×MIPI-CSI, GPU Job Stub</td>
+<td><a href="subsystems/multimedia_subsystem.md">multimedia_subsystem</a></td>
+</tr>
+</tbody>
+</table>
+<h2>Custom &amp; Standardized IPs (13 Blocks)</h2>
+<ul>
+<li><a href="ips/aia.md">RISC-V AIA (APLIC &amp; IMSIC)</a> — <em>RISC-V Advanced Interrupt Architecture (AIA) Specification v1.0, Chapters 3 (IMSIC) &amp; 4 (APLIC)</em></li>
+<li><a href="ips/ciphers.md">K3x Security, Efuse &amp; Crypto Ciphers Engine</a> — <em>OpenTitan aes/hmac/csrng/otp_ctrl Programming Model backed by OpenSSL 3.x EVP (AES-128-CBC/CTR, SHA-256, SM3, TRNG)</em></li>
+<li><a href="ips/dma.md">K3x System DMA Engine (4-Channel TLM Initiator)</a> — <em>ARM CoreLink DMA-330 (PL330) / Synopsys AXI-DMAC Channel Programming Model</em></li>
+<li><a href="ips/dpu.md">K3x Display Processing Unit (DPU0 &amp; DPU1)</a> — <em>ARM PrimeCell CLCD (PL111) / Linux DRM Simple-Framebuffer Register Convention + vcml::ui::display</em></li>
+<li><a href="ips/iommu.md">K3x RISC-V IOMMU (TLM Address Translator)</a> — <em>RISC-V IOMMU Architecture Specification v1.0 (Capabilities, DDTP, Command/Fault Queues, Direct Mapping)</em></li>
+<li><a href="ips/lsio_custom.md">K3x LSIO &amp; RCPU Custom Peripherals (PWM, I2S, IR-RX, eSPI, CAN-FD, USB)</a> — <em>OpenTitan pwm + Synopsys dw_i2s + Intel eSPI + NEC IR-RX + Bosch M_CAN (CAN-FD) + xHCI/EHCI</em></li>
+<li><a href="ips/mailbox.md">K3x Dual-Core IPC Mailbox (AP &lt;-&gt; RT24)</a> — <em>Golden Spec k3x_mailbox + ARM Message Handling Unit v2 (MHUv2) Doorbell Architecture</em></li>
+<li><a href="ips/phy_and_mm_stubs.md">K3x PHY Stubs (DDR/SerDes/USB3/MIPI/eDP) &amp; Multimedia Stubs (VPU/CSI/GPU)</a> — <em>Linux phy-generic Register Stub + V4L2/DRM Job-Submit Stub Convention</em></li>
+<li><a href="ips/pmu.md">K3x Management Unit (PMU, Clock/PLL, Reset, SP805 WDOG, T-Sensor)</a> — <em>OpenTitan pwrmgr/clkmgr/rstmgr + ARM PrimeCell SP805 Watchdog Specification</em></li>
+<li><a href="ips/spinlock.md">K3x 32-Channel Hardware Spinlock</a> — <em>Linux Kernel hwspinlock / TI OMAP Hardware Spinlock Specification</em></li>
+<li><a href="ips/tsn_gmac.md">K3x Gigabit Ethernet MAC with TSN IEEE 1588 PTP</a> — <em>Synopsys DWC_ether_qos (GMAC) + IEEE 1588 Precision Time Protocol Hardware Clock (PHC)</em></li>
+<li><a href="ips/ucie.md">K3x Chiplet UCIe 64GB/s Die-to-Die Bridge</a> — <em>Universal Chiplet Interconnect Express (UCIe) Specification v1.1 — D2D Adapter &amp; Link Status</em></li>
+<li><a href="ips/ufs_qspi.md">K3x UFS 2.2 (UFSHCI) &amp; QSPI Flash Controllers</a> — <em>JEDEC JESD223D UFSHCI v2.1/2.2 + Chipyard/SiFive QSPI Flash Controller Specification</em></li>
+</ul></article>
+</main>
+<script>
+  document.getElementById('themeBtn').onclick = () => {
+    const d = document.documentElement;
+    d.setAttribute('data-theme', d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+  const filter = document.getElementById('tableFilter');
+  filter.oninput = () => {
+    const q = filter.value.toLowerCase();
+    document.querySelectorAll('table tbody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+</script>
+</body>
+</html>

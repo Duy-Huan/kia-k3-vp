@@ -1,0 +1,17 @@
+ip: dma
+title: "K3x System DMA Engine (4-Channel TLM Initiator)"
+subsystem: sysctl_sub
+standard_ref: "ARM CoreLink DMA-330 (PL330) / Synopsys AXI-DMAC Channel Programming Model"
+base_addr: "0x10030000"
+registers:
+  - { name: GLOBAL_CTRL,  offset: 0x000, width: 32, access: RW,  reset: 0x00000001, desc: "Bit0: DMA_EN; Bit1: SOFT_RST (self-clearing)" }
+  - { name: IRQ_STAT,     offset: 0x004, width: 32, access: W1C, reset: 0x00000000, desc: "Bits[3:0]: Channel 0..3 Done; Bits[7:4]: Channel 0..3 Bus Error" }
+  - { name: IRQ_MASK,     offset: 0x008, width: 32, access: RW,  reset: 0x000000FF, desc: "Interrupt enable mask for Done[3:0] and Error[7:4]" }
+  - { name: CH0_SRC_LO,   offset: 0x040, width: 32, access: RW,  reset: 0x00000000, desc: "Channel N (stride 0x40, N=0..3): Source address [31:0]" }
+  - { name: CH0_SRC_HI,   offset: 0x044, width: 32, access: RW,  reset: 0x00000000, desc: "Channel N: Source address [63:32]" }
+  - { name: CH0_DST_LO,   offset: 0x048, width: 32, access: RW,  reset: 0x00000000, desc: "Channel N: Destination address [31:0]" }
+  - { name: CH0_DST_HI,   offset: 0x04C, width: 32, access: RW,  reset: 0x00000000, desc: "Channel N: Destination address [63:32]" }
+  - { name: CH0_LEN,      offset: 0x050, width: 32, access: RW,  reset: 0x00000000, desc: "Channel N: Transfer length in bytes (max 16 MB)" }
+  - { name: CH0_CTRL,     offset: 0x054, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: START (triggers TLM copy); Bit1: IRQ_EN; Bit2: FILL_MODE" }
+  - { name: CH0_STAT,     offset: 0x058, width: 32, access: RO,  reset: 0x00000000, desc: "Bit0: BUSY; Bit1: DONE; Bit2: ERR" }
+  - { name: CH0_XFER_CNT, offset: 0x05C, width: 32, access: RO,  reset: 0x00000000, desc: "Bytes transferred in last operation" }

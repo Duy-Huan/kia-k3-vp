@@ -1,0 +1,76 @@
+# K3x Series AI CPU Virtual Platform — Interrupt Routing Specification
+# Synchronized with golden_spec/k3x_systemc_vcml_qemu_architecture.html
+# Standard: RISC-V Advanced Interrupt Architecture (AIA) v1.0 (APLIC + IMSIC)
+
+version: "1.0.0"
+
+ap_aplic_irqs:
+  # Low Speed I/O: 11x UART (1..11)
+  - { id: 1,  source: "lsio.uart0",    target: "ap_aplic", trigger: level, desc: "UART0 AP Console" }
+  - { id: 2,  source: "lsio.uart1",    target: "ap_aplic", trigger: level, desc: "UART1" }
+  - { id: 3,  source: "lsio.uart2",    target: "ap_aplic", trigger: level, desc: "UART2" }
+  - { id: 4,  source: "lsio.uart3",    target: "ap_aplic", trigger: level, desc: "UART3" }
+  - { id: 5,  source: "lsio.uart4",    target: "ap_aplic", trigger: level, desc: "UART4" }
+  - { id: 6,  source: "lsio.uart5",    target: "ap_aplic", trigger: level, desc: "UART5" }
+  - { id: 7,  source: "lsio.uart6",    target: "ap_aplic", trigger: level, desc: "UART6" }
+  - { id: 8,  source: "lsio.uart7",    target: "ap_aplic", trigger: level, desc: "UART7" }
+  - { id: 9,  source: "lsio.uart8",    target: "ap_aplic", trigger: level, desc: "UART8" }
+  - { id: 10, source: "lsio.uart9",    target: "ap_aplic", trigger: level, desc: "UART9" }
+  - { id: 11, source: "lsio.uart10",   target: "ap_aplic", trigger: level, desc: "UART10" }
+
+  # Low Speed I/O: SPI, I2C, CAN-FD, GPIO, Custom (16..31)
+  - { id: 16, source: "lsio.spi0",     target: "ap_aplic", trigger: level, desc: "SPI0..3 aggregate/ch0" }
+  - { id: 17, source: "lsio.i2c0",     target: "ap_aplic", trigger: level, desc: "I2C0..6 aggregate/ch0" }
+  - { id: 18, source: "lsio.can0",     target: "ap_aplic", trigger: level, desc: "CAN-FD0..4 aggregate/ch0" }
+  - { id: 19, source: "lsio.gpio0",    target: "ap_aplic", trigger: level, desc: "GPIO Banks 0..4" }
+  - { id: 20, source: "lsio.sdio0",    target: "ap_aplic", trigger: level, desc: "SDIO0" }
+  - { id: 21, source: "lsio.sdio1",    target: "ap_aplic", trigger: level, desc: "SDIO1" }
+  - { id: 22, source: "lsio.i2s",      target: "ap_aplic", trigger: level, desc: "6x I2S/PCM" }
+  - { id: 23, source: "lsio.pwm",      target: "ap_aplic", trigger: level, desc: "20x PWM" }
+  - { id: 24, source: "lsio.ir_rx",    target: "ap_aplic", trigger: level, desc: "2x IR-RX" }
+  - { id: 25, source: "lsio.espi",     target: "ap_aplic", trigger: level, desc: "eSPI Channel" }
+
+  # Connectivity (32..39)
+  - { id: 32, source: "conn.emmc",     target: "ap_aplic", trigger: level, desc: "eMMC 5.1 / SD 3.0" }
+  - { id: 33, source: "conn.ufs",      target: "ap_aplic", trigger: level, desc: "UFS 2.2 UFSHCI" }
+  - { id: 34, source: "conn.qspi",     target: "ap_aplic", trigger: level, desc: "QSPI Flash" }
+  - { id: 35, source: "conn.usb2",     target: "ap_aplic", trigger: level, desc: "USB 2.0 Host" }
+  - { id: 36, source: "conn.gmac0",    target: "ap_aplic", trigger: level, desc: "GMAC0 TSN" }
+  - { id: 37, source: "conn.gmac1",    target: "ap_aplic", trigger: level, desc: "GMAC1 TSN" }
+  - { id: 38, source: "conn.gmac2",    target: "ap_aplic", trigger: level, desc: "GMAC2 TSN" }
+
+  # System Control & Security (40..47)
+  - { id: 40, source: "sysctl.mailbox_ap", target: "ap_aplic", trigger: level, desc: "Mailbox RT24 -> AP Doorbell" }
+  - { id: 41, source: "sysctl.dma",        target: "ap_aplic", trigger: level, desc: "System DMA Completion/Error" }
+  - { id: 42, source: "sysctl.wdog",       target: "ap_aplic", trigger: level, desc: "Watchdog Timer" }
+  - { id: 43, source: "sysctl.rtc",        target: "ap_aplic", trigger: level, desc: "RTC Alarm" }
+  - { id: 44, source: "sysctl.pmu",        target: "ap_aplic", trigger: level, desc: "PMU Power/Thermal Event" }
+  - { id: 45, source: "sysctl.tsensor",    target: "ap_aplic", trigger: level, desc: "T-Sensor Thermal Trip" }
+  - { id: 46, source: "sysctl.ciphers",    target: "ap_aplic", trigger: level, desc: "Ciphers Engine Completion" }
+
+  # Multimedia & Display (48..55)
+  - { id: 48, source: "mm.dpu0_vsync", target: "ap_aplic", trigger: level, desc: "DPU0 60Hz VSYNC" }
+  - { id: 49, source: "mm.dpu1_vsync", target: "ap_aplic", trigger: level, desc: "DPU1 60Hz VSYNC" }
+  - { id: 50, source: "mm.vpu",        target: "ap_aplic", trigger: level, desc: "VPU DEC/ENC Done" }
+  - { id: 51, source: "mm.csi",        target: "ap_aplic", trigger: level, desc: "MIPI-CSI A..D Frame Ready" }
+  - { id: 52, source: "mm.gpu",        target: "ap_aplic", trigger: level, desc: "GPU Job Done" }
+
+ap_imsic_msi:
+  base_m: 0x24000000
+  base_s: 0x28000000
+  hart_stride: 0x1000
+  num_harts: 6
+  sources:
+    - { msi_id: 1, source: "hsio.pcie",  desc: "PCIe 3.0 Root Complex MSI" }
+    - { msi_id: 2, source: "hsio.usb3",  desc: "USB 3.0 xHCI MSI" }
+    - { msi_id: 3, source: "hsio.iommu", desc: "RISC-V IOMMU Fault/CQ MSI" }
+    - { msi_id: 4, source: "hsio.ucie",  desc: "UCIe Chiplet Remote Doorbell MSI" }
+
+rcpu_plic_irqs:
+  - { id: 1, source: "sysctl.mailbox_rt", target: "rcpu_plic", trigger: level, desc: "Mailbox AP -> RT24 Doorbell" }
+  - { id: 2, source: "rcpu.uart0",        target: "rcpu_plic", trigger: level, desc: "R_UART0 Zephyr Console" }
+  - { id: 3, source: "rcpu.gmac",         target: "rcpu_plic", trigger: level, desc: "R_GMAC" }
+  - { id: 4, source: "rcpu.can0",         target: "rcpu_plic", trigger: level, desc: "5x R_CAN-FD" }
+  - { id: 5, source: "rcpu.spi0",         target: "rcpu_plic", trigger: level, desc: "R_SPI0 (Virtual IMU)" }
+  - { id: 6, source: "rcpu.i2c0",         target: "rcpu_plic", trigger: level, desc: "R_I2C0 (Virtual PMIC)" }
+  - { id: 7, source: "rcpu.wakeup",       target: "rcpu_plic", trigger: level, desc: "Always-On Wakeup Trigger" }

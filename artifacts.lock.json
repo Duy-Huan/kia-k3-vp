@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "platform": "k3x-vp",
+  "description": "Manifest of auto-generated test artifacts (build/artifacts/) and optional Linux deployment artifacts (K3X_ARTIFACTS_DIR).",
+  "generated_test_artifacts": [
+    {
+      "name": "bootrom.bin",
+      "path": "build/artifacts/bootrom.bin",
+      "role": "K3x 128KB BootROM reset vector stub",
+      "required": true,
+      "sha256": "AUTO_GENERATED_ON_BUILD"
+    },
+    {
+      "name": "k3x_smoke.elf",
+      "path": "build/artifacts/k3x_smoke.elf",
+      "role": "Bare-metal cross-backend smoke test (QEMU Option A/B & gem5)",
+      "required": true,
+      "sha256": "AUTO_GENERATED_ON_BUILD"
+    },
+    {
+      "name": "k3x-vp.dtb",
+      "path": "build/artifacts/k3x-vp.dtb",
+      "role": "Compiled Device Tree Blob generated from sw/dts/k3x-vp.dts",
+      "required": true,
+      "sha256": "AUTO_GENERATED_ON_BUILD"
+    },
+    {
+      "name": "zephyr_ap.elf",
+      "path": "build/artifacts/zephyr_ap.elf",
+      "role": "ZephyrOS SW/HW Co-Design firmware for AP 6-Core Cluster",
+      "required": true,
+      "sha256": "AUTO_GENERATED_ON_BUILD"
+    },
+    {
+      "name": "zephyr_rt24.elf",
+      "path": "build/artifacts/zephyr_rt24.elf",
+      "role": "ZephyrOS SW/HW Co-Design firmware for RT24 Real-Time Core",
+      "required": true,
+      "sha256": "AUTO_GENERATED_ON_BUILD"
+    },
+    {
+      "name": "emmc_test.img",
+      "path": "build/artifacts/emmc_test.img",
+      "role": "Synthetic eMMC 5.1 block device image for storage & DMA testing",
+      "required": true,
+      "sha256": "AUTO_GENERATED_ON_BUILD"
+    },
+    {
+      "name": "ufs_test.img",
+      "path": "build/artifacts/ufs_test.img",
+      "role": "Synthetic UFS 2.2 block device image for UFSHCI testing",
+      "required": true,
+      "sha256": "AUTO_GENERATED_ON_BUILD"
+    },
+    {
+      "name": "qspi_nor.bin",
+      "path": "build/artifacts/qspi_nor.bin",
+      "role": "Synthetic QSPI NOR Flash image for XIP/SPI testing",
+      "required": true,
+      "sha256": "AUTO_GENERATED_ON_BUILD"
+    }
+  ],
+  "optional_linux_artifacts": [
+    {
+      "name": "fw_jump.bin",
+      "role": "OpenSBI firmware for 6-core AP cluster",
+      "required": false,
+      "sha256": "OPTIONAL_EXTERNAL_ARTIFACT"
+    },
+    {
+      "name": "Image",
+      "role": "RISC-V Linux 6.x kernel image",
+      "required": false,
+      "sha256": "OPTIONAL_EXTERNAL_ARTIFACT"
+    },
+    {
+      "name": "k3x_linux_rootfs.img",
+      "role": "Linux root filesystem image for eMMC/UFS",
+      "required": false,
+      "sha256": "OPTIONAL_EXTERNAL_ARTIFACT"
+    }
+  ]
+}

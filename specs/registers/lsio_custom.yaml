@@ -1,0 +1,24 @@
+ip: lsio_custom
+title: "K3x LSIO & RCPU Custom Peripherals (PWM, I2S, IR-RX, eSPI, CAN-FD, USB)"
+subsystem: lsio_sub
+standard_ref: "OpenTitan pwm + Synopsys dw_i2s + Intel eSPI + NEC IR-RX + Bosch M_CAN (CAN-FD) + xHCI/EHCI"
+base_addr: "0x12040000..0x120B0FFF (LSIO), 0x14030000 (USB2), 0x1A020000 (USB3)"
+registers:
+  - { name: PWM_CFG,      offset: 0x00, width: 32, access: RW,  reset: 0x00000000, desc: "OpenTitan PWM Global Config (Bit31: CNTR_EN, Bits[26:0]: CLK_DIV)" }
+  - { name: PWM_ENABLE,   offset: 0x04, width: 32, access: RW,  reset: 0x00000000, desc: "20-bit Channel Enable Mask" }
+  - { name: PWM_DUTY_0,   offset: 0x10, width: 32, access: RW,  reset: 0x00000000, desc: "Channel 0..19 Duty Cycle [15:0] & Period [31:16]" }
+  - { name: I2S_IER,      offset: 0x00, width: 32, access: RW,  reset: 0x00000000, desc: "Synopsys dw_i2s Enable Register" }
+  - { name: I2S_TXDATA,   offset: 0x04, width: 32, access: WO,  reset: 0x00000000, desc: "PCM Audio TX Sample Register" }
+  - { name: I2S_STAT,     offset: 0x08, width: 32, access: RO,  reset: 0x00000001, desc: "Bit0: TX_READY; Bits[31:16]: Sample Counter" }
+  - { name: IR_CTRL,      offset: 0x00, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: IR_EN; Bit1: IRQ_EN" }
+  - { name: IR_RX_CODE,   offset: 0x04, width: 32, access: RW,  reset: 0x00000000, desc: "NEC 32-bit IR Frame (writable for frame injection in VP testing)" }
+  - { name: ESPI_CTRL,    offset: 0x00, width: 32, access: RW,  reset: 0x00000001, desc: "Intel eSPI Channel Enable (Peripheral/VW/OOB/Flash)" }
+  - { name: ESPI_VW_DATA, offset: 0x04, width: 32, access: RW,  reset: 0x00000000, desc: "eSPI Virtual Wire Payload Register" }
+  - { name: CAN_CTRL,     offset: 0x00, width: 32, access: RW,  reset: 0x00000001, desc: "Bosch M_CAN-style Control (Bit0: INIT, Bit4: FDOE, Bit7: TEST_LOOPBACK)" }
+  - { name: CAN_TX_ID,    offset: 0x04, width: 32, access: RW,  reset: 0x00000000, desc: "CAN-FD TX Frame Arbitration ID" }
+  - { name: CAN_TX_DATA,  offset: 0x08, width: 32, access: WO,  reset: 0x00000000, desc: "CAN-FD TX Data Word (triggers loopback RX when TEST_LOOPBACK=1)" }
+  - { name: CAN_RX_ID,    offset: 0x0C, width: 32, access: RO,  reset: 0x00000000, desc: "CAN-FD RX Frame Arbitration ID" }
+  - { name: CAN_RX_DATA,  offset: 0x10, width: 32, access: RO,  reset: 0x00000000, desc: "CAN-FD RX Data Word" }
+  - { name: USB_CAPLENGTH,offset: 0x00, width: 32, access: RO,  reset: 0x01100020, desc: "xHCI/EHCI Capability Length & HCI Version (v1.10)" }
+  - { name: USB_USBCMD,   offset: 0x20, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: RUN/STOP; Bit1: HCRST (self-clearing)" }
+  - { name: USB_USBSTS,   offset: 0x24, width: 32, access: W1C, reset: 0x00000001, desc: "Bit0: HCHalted (1 when stopped); Bit3: EINT (W1C)" }

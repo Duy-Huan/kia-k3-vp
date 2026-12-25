@@ -1,0 +1,15 @@
+ip: dpu
+title: "K3x Display Processing Unit (DPU0 & DPU1)"
+subsystem: multimedia_sub
+standard_ref: "ARM PrimeCell CLCD (PL111) / Linux DRM Simple-Framebuffer Register Convention + vcml::ui::display"
+base_addr: "0x16000000 (DPU0), 0x16004000 (DPU1)"
+registers:
+  - { name: CTRL,        offset: 0x000, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: DPU_EN; Bit1: VSYNC_IRQ_EN; Bits[3:2]: Format (0=XRGB8888, 1=RGB565)" }
+  - { name: WIDTH,       offset: 0x004, width: 32, access: RW,  reset: 0x00000280, desc: "Active horizontal pixels (default 640, max 3840)" }
+  - { name: HEIGHT,      offset: 0x008, width: 32, access: RW,  reset: 0x000001E0, desc: "Active vertical lines (default 480, max 2160)" }
+  - { name: STRIDE,      offset: 0x00C, width: 32, access: RW,  reset: 0x00000A00, desc: "Framebuffer line stride in bytes" }
+  - { name: FB_ADDR_LO,  offset: 0x010, width: 32, access: RW,  reset: 0x00000000, desc: "Framebuffer physical address [31:0]" }
+  - { name: FB_ADDR_HI,  offset: 0x014, width: 32, access: RW,  reset: 0x00000000, desc: "Framebuffer physical address [63:32]" }
+  - { name: IRQ_STAT,    offset: 0x018, width: 32, access: W1C, reset: 0x00000000, desc: "Bit0: VSYNC Frame Done IRQ; Bit1: DMA Bus Error IRQ" }
+  - { name: FRAME_CNT,   offset: 0x01C, width: 32, access: RO,  reset: 0x00000000, desc: "Monotonic rendered frame counter" }
+  - { name: TRIGGER_SCAN,offset: 0x020, width: 32, access: WO,  reset: 0x00000000, desc: "Write 1 to force immediate DMA framebuffer scanout + VSYNC IRQ (deterministic test)" }

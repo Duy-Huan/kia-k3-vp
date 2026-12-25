@@ -1,0 +1,12 @@
+ip: ucie
+title: "K3x Chiplet UCIe 64GB/s Die-to-Die Bridge"
+subsystem: hsio_sub
+standard_ref: "Universal Chiplet Interconnect Express (UCIe) Specification v1.1 — D2D Adapter & Link Status"
+base_addr: "0x40000000 (Regs 0x40000000..0x40000FFF, Remote Aperture 0x40010000..0x4FFFFFFF)"
+registers:
+  - { name: LINK_CTRL,   offset: 0x000, width: 32, access: RW,  reset: 0x00000001, desc: "Bit0: LINK_EN; Bit1: LOOPBACK_MODE (single-die verification); Bit2: RETRAIN" }
+  - { name: LINK_STAT,   offset: 0x004, width: 32, access: RO,  reset: 0x00000003, desc: "Bit0: LINK_UP; Bit1: TRAINING_DONE; Bits[15:8]: Speed GT/s (16)" }
+  - { name: REMOTE_BASE, offset: 0x008, width: 32, access: RW,  reset: 0x00000000, desc: "Remote Die physical address offset applied to aperture transactions" }
+  - { name: TX_COUNT,    offset: 0x00C, width: 32, access: RO,  reset: 0x00000000, desc: "Total TLM transactions forwarded across UCIe D2D link" }
+  - { name: DOORBELL,    offset: 0x010, width: 32, access: WO,  reset: 0x00000000, desc: "Write non-zero to trigger peer/MSI doorbell interrupt" }
+  - { name: IRQ_STAT,    offset: 0x014, width: 32, access: W1C, reset: 0x00000000, desc: "Bit0: Remote Doorbell IRQ pending (W1C)" }
