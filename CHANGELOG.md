@@ -1,5 +1,11 @@
 # Changelog
 
+## [v1.0.0] - 2026-12-25
+
+### feat
+- feat(soc): implement K3x virtual platform with VCML, QEMU, ZephyrOS, gem5, and 100% coverage verification (1d74e76)
+
+
 All notable changes to **K3x Series AI CPU Virtual Platform (`k3x-vp`)** are documented in this file.
 Format follows [Conventional Commits](https://www.conventionalcommits.org/) and [Semantic Versioning](https://semver.org/).
 
