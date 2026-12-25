@@ -1,0 +1,17 @@
+ip: tsn_gmac
+title: "K3x Gigabit Ethernet MAC with TSN IEEE 1588 PTP"
+subsystem: connectivity_sub
+standard_ref: "Synopsys DWC_ether_qos (GMAC) + IEEE 1588 Precision Time Protocol Hardware Clock (PHC)"
+base_addr: "0x14020000 (GMAC0), 0x14021000 (GMAC1), 0x14022000 (GMAC2), 0x18250000 (R_GMAC)"
+registers:
+  - { name: MAC_CONFIG,   offset: 0x000, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: RE (RX En); Bit1: TE (TX En); Bit12: LM (Loopback); Bit14: FES (1000M)" }
+  - { name: MAC_VERSION,  offset: 0x010, width: 32, access: RO,  reset: 0x00003751, desc: "DWC_eqos compatible core version" }
+  - { name: IRQ_STAT,     offset: 0x038, width: 32, access: W1C, reset: 0x00000000, desc: "Bit0: TX_DONE; Bit1: RX_READY; Bit2: PTP_ALARM (W1C)" }
+  - { name: IRQ_EN,       offset: 0x03C, width: 32, access: RW,  reset: 0x00000000, desc: "Interrupt enable mask" }
+  - { name: TX_DATA,      offset: 0x040, width: 32, access: WO,  reset: 0x00000000, desc: "TX Frame FIFO word (loopback feeds RX FIFO when LM=1)" }
+  - { name: RX_DATA,      offset: 0x044, width: 32, access: RO,  reset: 0x00000000, desc: "RX Frame FIFO word" }
+  - { name: FIFO_STAT,    offset: 0x048, width: 32, access: RO,  reset: 0x00000000, desc: "Bits[15:0]: RX words available; Bits[31:16]: TX words sent" }
+  - { name: PTP_CTRL,     offset: 0xB00, width: 32, access: RW,  reset: 0x00000001, desc: "Bit0: TSENA (IEEE 1588 Timestamp Enable)" }
+  - { name: PTP_SEC,      offset: 0xB08, width: 32, access: RO,  reset: 0x00000000, desc: "PTP Hardware Clock Seconds (synced to sc_time_stamp())" }
+  - { name: PTP_NSEC,     offset: 0xB0C, width: 32, access: RO,  reset: 0x00000000, desc: "PTP Hardware Clock Nanoseconds (0..999999999)" }
+  - { name: TSN_TAS_CTRL, offset: 0xC00, width: 32, access: RW,  reset: 0x00000000, desc: "IEEE 802.1Qbv Time-Aware Shaper Gate Control" }

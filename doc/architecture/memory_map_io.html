@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Map &amp; IRQ Routing — K3x VP Documentation</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9;
+    --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #2563eb; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --surface2: #1e293b;
+    --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #60a5fa; --code-bg: #020617; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          background: var(--bg); color: var(--text); display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  aside { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
+           position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  aside h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); margin: 0 0 12px; }
+  aside h3 { font-size: 11px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  aside a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none;
+             color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  aside a:hover, aside a.active { background: var(--surface2); color: var(--accent); font-weight: 600; }
+  main { padding: 28px 36px; max-width: 1180px; width: 100%; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+             padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .search-box { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+                 background: var(--surface); color: var(--text); width: 280px; font-size: 13px; }
+  .btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+          background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; background: var(--surface); }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+          background: var(--surface2); padding: 2px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 14px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  h1 { margin-top: 0; font-size: 24px; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 26px; font-size: 18px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+            font-weight: 700; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } }
+</style>
+</head>
+<body>
+<aside>
+  <h2>K3x Series AI CPU VP</h2>
+  <h3>Overview</h3>
+  <a href="../index.html">Home / Navigation</a>
+  <a href="../architecture/system_architecture.html">System Architecture</a>
+  <a href="../architecture/memory_map_io.html" class="active">Memory Map &amp; IRQ Routing</a>
+  <a href="../architecture/codesign_and_arch_eval.html">SW/HW Co-Design &amp; gem5 Eval</a>
+  <h3>Subsystems</h3>
+  <a href="../subsystems/computing_unit.html">Computing Unit (X100/A100)</a>
+  <a href="../subsystems/rcpu_subsystem.html">RCPU Subsystem (RT24)</a>
+  <a href="../subsystems/system_control.html">System Control &amp; Security</a>
+  <a href="../subsystems/hsio_subsystem.html">High Speed I/O (HSIO)</a>
+  <a href="../subsystems/connectivity_subsystem.html">Connectivity Subsystem</a>
+  <a href="../subsystems/lsio_subsystem.html">Low Speed I/O (LSIO)</a>
+  <a href="../subsystems/multimedia_subsystem.html">Multimedia &amp; Display</a>
+  <h3>IP Designs</h3>
+  <a href="../ips/aia.html">AIA</a>
+  <a href="../ips/ciphers.html">CIPHERS</a>
+  <a href="../ips/dma.html">DMA</a>
+  <a href="../ips/dpu.html">DPU</a>
+  <a href="../ips/iommu.html">IOMMU</a>
+  <a href="../ips/lsio_custom.html">LSIO_CUSTOM</a>
+  <a href="../ips/mailbox.html">MAILBOX</a>
+  <a href="../ips/phy_and_mm_stubs.html">PHY_AND_MM_STUBS</a>
+  <a href="../ips/pmu.html">PMU</a>
+  <a href="../ips/spinlock.html">SPINLOCK</a>
+  <a href="../ips/tsn_gmac.html">TSN_GMAC</a>
+  <a href="../ips/ucie.html">UCIE</a>
+  <a href="../ips/ufs_qspi.html">UFS_QSPI</a>
+  <h3>Verification</h3>
+  <a href="../verification/verification_plan.html">Verification &amp; 100% Coverage</a>
+</aside>
+<main>
+  <div class="topbar">
+    <div><span class="badge">Pre-RTL Virtual Platform Docs</span></div>
+    <div>
+      <input class="search-box" id="tableFilter" placeholder="Filter tables (address, register, IRQ)..." />
+      <button class="btn" id="themeBtn">Toggle Dark/Light</button>
+    </div>
+  </div>
+  <article><h1>K3x 64-Bit Memory Map &amp; Interrupt Routing</h1>
+<blockquote>
+<p>Auto-generated from <code>specs/memory_map.yaml</code> and <code>specs/irq_routing.yaml</code>.</p>
+</blockquote>
+<h2>1. Global Main Fabrix Address Map</h2>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Base</th>
+<th>End</th>
+<th>Size</th>
+<th>Subsystem</th>
+<th>Model</th>
+<th>Access / Path</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BOOT_ROM</code></td>
+<td><code>0x00000000</code></td>
+<td><code>0x0001FFFF</code></td>
+<td>128 KiB</td>
+<td><code>memory</code></td>
+<td><code>vcml::generic::memory</code></td>
+<td>RO / Yes (DMI)</td>
+<td>Boot ROM / Internal ROM (Reset Vector)</td>
+</tr>
+<tr>
+<td><code>INT_SRAM</code></td>
+<td><code>0x00100000</code></td>
+<td><code>0x0017FFFF</code></td>
+<td>512 KiB</td>
+<td><code>memory</code></td>
+<td><code>vcml::generic::memory</code></td>
+<td>RW / Yes (DMI)</td>
+<td>Internal SRAM for SPL / OpenSBI / Zephyr early boot</td>
+</tr>
+<tr>
+<td><code>TCM_CLUSTER_C</code></td>
+<td><code>0x00400000</code></td>
+<td><code>0x0057FFFF</code></td>
+<td>1 MiB</td>
+<td><code>memory</code></td>
+<td><code>vcml::generic::memory</code></td>
+<td>RW / Yes (DMI)</td>
+<td>Cluster C (2x A100) Tightly Coupled Memory (1.5 MB)</td>
+</tr>
+<tr>
+<td><code>TCM_CLUSTER_D</code></td>
+<td><code>0x00580000</code></td>
+<td><code>0x006FFFFF</code></td>
+<td>1 MiB</td>
+<td><code>memory</code></td>
+<td><code>vcml::generic::memory</code></td>
+<td>RW / Yes (DMI)</td>
+<td>Cluster D (2x A100) Tightly Coupled Memory (1.5 MB)</td>
+</tr>
+<tr>
+<td><code>QSPI_XIP</code></td>
+<td><code>0x08000000</code></td>
+<td><code>0x08FFFFFF</code></td>
+<td>16 MiB</td>
+<td><code>connectivity_sub</code></td>
+<td><code>vcml::generic::memory</code></td>
+<td>RO / Yes (DMI)</td>
+<td>QSPI NOR Flash XIP Direct Read Window</td>
+</tr>
+<tr>
+<td><code>AIA_APLIC_M</code></td>
+<td><code>0x0C000000</code></td>
+<td><code>0x0C007FFF</code></td>
+<td>32 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_aplic</code></td>
+<td>RW / MMIO</td>
+<td>RISC-V AIA APLIC Machine Domain (RISC-V AIA Spec v1.0 Ch. 4)</td>
+</tr>
+<tr>
+<td><code>AIA_APLIC_S</code></td>
+<td><code>0x0D000000</code></td>
+<td><code>0x0D007FFF</code></td>
+<td>32 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_aplic</code></td>
+<td>RW / MMIO</td>
+<td>RISC-V AIA APLIC Supervisor Domain (RISC-V AIA Spec v1.0 Ch. 4)</td>
+</tr>
+<tr>
+<td><code>CLINT_AP</code></td>
+<td><code>0x0E000000</code></td>
+<td><code>0x0E00FFFF</code></td>
+<td>64 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>vcml::riscv::clint</code></td>
+<td>RW / MMIO</td>
+<td>AP Cluster CLINT (mtime / mtimecmp / msip for 6 harts)</td>
+</tr>
+<tr>
+<td><code>PMU</code></td>
+<td><code>0x10000000</code></td>
+<td><code>0x10000FFF</code></td>
+<td>4 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_pmu</code></td>
+<td>RW / MMIO</td>
+<td>Main PMU, Clock/Reset/PLL/XTALOSC, WDOG (SP805), T-Sensor</td>
+</tr>
+<tr>
+<td><code>RTC</code></td>
+<td><code>0x10004000</code></td>
+<td><code>0x10004FFF</code></td>
+<td>4 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>vcml::timers::rtc1742</code></td>
+<td>RW / MMIO</td>
+<td>Real-Time Clock (DS1742 VCML Built-in)</td>
+</tr>
+<tr>
+<td><code>MAILBOX</code></td>
+<td><code>0x10010000</code></td>
+<td><code>0x10010FFF</code></td>
+<td>4 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_mailbox</code></td>
+<td>RW / MMIO</td>
+<td>Dual-Core AP &lt;-&gt; RT24 IPC Doorbell Mailbox (ARM MHUv2 + Golden Spec)</td>
+</tr>
+<tr>
+<td><code>SPINLOCK</code></td>
+<td><code>0x10020000</code></td>
+<td><code>0x10020FFF</code></td>
+<td>4 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_spinlock</code></td>
+<td>RW / MMIO</td>
+<td>32-Channel Hardware Spinlock (Linux hwspinlock / OMAP convention)</td>
+</tr>
+<tr>
+<td><code>SYSTEM_DMA</code></td>
+<td><code>0x10030000</code></td>
+<td><code>0x10030FFF</code></td>
+<td>4 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_dma</code></td>
+<td>RW / MMIO</td>
+<td>System DMA Engine (4-Ch TLM Initiator, ARM PL330/AXI-DMA convention)</td>
+</tr>
+<tr>
+<td><code>CIPHERS</code></td>
+<td><code>0x11000000</code></td>
+<td><code>0x1100FFFF</code></td>
+<td>64 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_ciphers</code></td>
+<td>RW / MMIO</td>
+<td>Security, Efuse &amp; Ciphers (TRNG/AES/SHA/ECC/RSA/SM2-4 via OpenSSL 3)</td>
+</tr>
+<tr>
+<td><code>LSIO_BASE</code></td>
+<td><code>0x12000000</code></td>
+<td><code>0x12FFFFFF</code></td>
+<td>16 MiB</td>
+<td><code>lsio_sub</code></td>
+<td><code>vcml::generic::bus</code></td>
+<td>RW / MMIO</td>
+<td>Low Speed I/O APB Bridge (11xUART, 4xSPI, 7xI2C, 2xSDIO, 5xCAN-FD, 132xGPIO, 6xI2S, 20xPWM, 2xIR-RX, eSPI)</td>
+</tr>
+<tr>
+<td><code>EMMC</code></td>
+<td><code>0x14000000</code></td>
+<td><code>0x14000FFF</code></td>
+<td>4 KiB</td>
+<td><code>connectivity_sub</code></td>
+<td><code>vcml::sd::sdhci</code></td>
+<td>RW / MMIO</td>
+<td>eMMC 5.1 / SD 3.0 Host Controller (VCML SDHCI + ADMA2)</td>
+</tr>
+<tr>
+<td><code>UFS</code></td>
+<td><code>0x14010000</code></td>
+<td><code>0x14013FFF</code></td>
+<td>16 KiB</td>
+<td><code>connectivity_sub</code></td>
+<td><code>k3x::k3x_ufs_ctrl</code></td>
+<td>RW / MMIO</td>
+<td>UFS 2.2 Host Controller (JEDEC JESD223D UFSHCI 2.2)</td>
+</tr>
+<tr>
+<td><code>QSPI</code></td>
+<td><code>0x14018000</code></td>
+<td><code>0x14018FFF</code></td>
+<td>4 KiB</td>
+<td><code>connectivity_sub</code></td>
+<td><code>k3x::k3x_qspi</code></td>
+<td>RW / MMIO</td>
+<td>QSPI NOR/NAND Flash Controller (Chipyard/SiFive QSPI)</td>
+</tr>
+<tr>
+<td><code>GMAC0</code></td>
+<td><code>0x14020000</code></td>
+<td><code>0x14020FFF</code></td>
+<td>4 KiB</td>
+<td><code>connectivity_sub</code></td>
+<td><code>k3x::k3x_tsn_gmac</code></td>
+<td>RW / MMIO</td>
+<td>GMAC0 with TSN IEEE 1588 PTP PHC</td>
+</tr>
+<tr>
+<td><code>GMAC1</code></td>
+<td><code>0x14021000</code></td>
+<td><code>0x14021FFF</code></td>
+<td>4 KiB</td>
+<td><code>connectivity_sub</code></td>
+<td><code>k3x::k3x_tsn_gmac</code></td>
+<td>RW / MMIO</td>
+<td>GMAC1 with TSN IEEE 1588 PTP PHC</td>
+</tr>
+<tr>
+<td><code>GMAC2</code></td>
+<td><code>0x14022000</code></td>
+<td><code>0x14022FFF</code></td>
+<td>4 KiB</td>
+<td><code>connectivity_sub</code></td>
+<td><code>k3x::k3x_tsn_gmac</code></td>
+<td>RW / MMIO</td>
+<td>GMAC2 with TSN IEEE 1588 PTP PHC</td>
+</tr>
+<tr>
+<td><code>USB2_HOST</code></td>
+<td><code>0x14030000</code></td>
+<td><code>0x14033FFF</code></td>
+<td>16 KiB</td>
+<td><code>connectivity_sub</code></td>
+<td><code>k3x::k3x_usb_ctrl</code></td>
+<td>RW / MMIO</td>
+<td>USB 2.0 EHCI/OHCI Host Controller</td>
+</tr>
+<tr>
+<td><code>DPU0</code></td>
+<td><code>0x16000000</code></td>
+<td><code>0x16003FFF</code></td>
+<td>16 KiB</td>
+<td><code>multimedia_sub</code></td>
+<td><code>k3x::k3x_dpu</code></td>
+<td>RW / MMIO</td>
+<td>Display Controller DPU0 (ARM PL111/DRM simple-fb + vcml::ui::display)</td>
+</tr>
+<tr>
+<td><code>DPU1</code></td>
+<td><code>0x16004000</code></td>
+<td><code>0x16007FFF</code></td>
+<td>16 KiB</td>
+<td><code>multimedia_sub</code></td>
+<td><code>k3x::k3x_dpu</code></td>
+<td>RW / MMIO</td>
+<td>Display Controller DPU1 (ARM PL111/DRM simple-fb + vcml::ui::display)</td>
+</tr>
+<tr>
+<td><code>VPU_CSI</code></td>
+<td><code>0x16010000</code></td>
+<td><code>0x16013FFF</code></td>
+<td>16 KiB</td>
+<td><code>multimedia_sub</code></td>
+<td><code>k3x::k3x_vpu_csi_stub</code></td>
+<td>RW / MMIO</td>
+<td>VPU (H.264/H.265 4K) + 4x MIPI-CSI Frame Injector Stub</td>
+</tr>
+<tr>
+<td><code>GPU</code></td>
+<td><code>0x16020000</code></td>
+<td><code>0x1602FFFF</code></td>
+<td>64 KiB</td>
+<td><code>multimedia_sub</code></td>
+<td><code>k3x::k3x_gpu_stub</code></td>
+<td>RW / MMIO</td>
+<td>GPU (OpenCL/OpenGLES/Vulkan) Register &amp; Job-Submit IRQ Stub</td>
+</tr>
+<tr>
+<td><code>RCPU_WINDOW</code></td>
+<td><code>0x18000000</code></td>
+<td><code>0x18FFFFFF</code></td>
+<td>16 MiB</td>
+<td><code>rcpu_sub</code></td>
+<td><code>vcml::generic::bus</code></td>
+<td>RW / MMIO</td>
+<td>RCPU Always-On Subsystem Window (RT24 SRAM, PLIC, CLINT, R_UART, R_GMAC, R_CAN, R_SPI/IMU, R_I2C/PMIC, R_GPIO)</td>
+</tr>
+<tr>
+<td><code>IOMMU</code></td>
+<td><code>0x1A000000</code></td>
+<td><code>0x1A00FFFF</code></td>
+<td>64 KiB</td>
+<td><code>hsio_sub</code></td>
+<td><code>k3x::k3x_iommu</code></td>
+<td>RW / MMIO</td>
+<td>RISC-V IOMMU v1.0 (Bypass + Sv39/Sv48 IOVA -&gt; PA TLM Translator)</td>
+</tr>
+<tr>
+<td><code>USB3_HSIO</code></td>
+<td><code>0x1A020000</code></td>
+<td><code>0x1A02FFFF</code></td>
+<td>64 KiB</td>
+<td><code>hsio_sub</code></td>
+<td><code>k3x::k3x_usb_ctrl</code></td>
+<td>RW / MMIO</td>
+<td>USB 3.0 xHCI Subsystem (2x Host, 1x Combo, 1x DRD)</td>
+</tr>
+<tr>
+<td><code>PHY_STUBS</code></td>
+<td><code>0x1A100000</code></td>
+<td><code>0x1A1FFFFF</code></td>
+<td>1 MiB</td>
+<td><code>hsio_sub</code></td>
+<td><code>k3x::k3x_phy_stubs</code></td>
+<td>RW / MMIO</td>
+<td>DDR / SerDes 8-Lane / USB3 / MIPI-DSI / eDP PHY Register Stubs</td>
+</tr>
+<tr>
+<td><code>PCIE_ECAM</code></td>
+<td><code>0x20000000</code></td>
+<td><code>0x23FFFFFF</code></td>
+<td>64 MiB</td>
+<td><code>hsio_sub</code></td>
+<td><code>vcml::pci::root</code></td>
+<td>RW / MMIO</td>
+<td>PCIe 3.0 Root Complex ECAM Configuration Space</td>
+</tr>
+<tr>
+<td><code>AIA_IMSIC_M</code></td>
+<td><code>0x24000000</code></td>
+<td><code>0x2400FFFF</code></td>
+<td>64 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_imsic</code></td>
+<td>RW / MMIO</td>
+<td>RISC-V AIA IMSIC Machine Interrupt Files (MSI Target)</td>
+</tr>
+<tr>
+<td><code>AIA_IMSIC_S</code></td>
+<td><code>0x28000000</code></td>
+<td><code>0x2800FFFF</code></td>
+<td>64 KiB</td>
+<td><code>sysctl_sub</code></td>
+<td><code>k3x::k3x_imsic</code></td>
+<td>RW / MMIO</td>
+<td>RISC-V AIA IMSIC Supervisor Interrupt Files (MSI Target)</td>
+</tr>
+<tr>
+<td><code>UCIE_APERTURE</code></td>
+<td><code>0x40000000</code></td>
+<td><code>0x4FFFFFFF</code></td>
+<td>256 MiB</td>
+<td><code>hsio_sub</code></td>
+<td><code>k3x::k3x_ucie_bridge</code></td>
+<td>RW / MMIO</td>
+<td>UCIe 64GB/s Chiplet D2D Bridge Registers &amp; Remote Aperture (UCIe 1.1)</td>
+</tr>
+<tr>
+<td><code>PCIE_MMIO32</code></td>
+<td><code>0x50000000</code></td>
+<td><code>0x7FFFFFFF</code></td>
+<td>768 MiB</td>
+<td><code>hsio_sub</code></td>
+<td><code>vcml::pci::root</code></td>
+<td>RW / MMIO</td>
+<td>PCIe 3.0 Root Complex MMIO32 BAR Window</td>
+</tr>
+<tr>
+<td><code>LPDDR</code></td>
+<td><code>0x80000000</code></td>
+<td><code>0x8FFFFFFF</code></td>
+<td>256 MiB</td>
+<td><code>memory</code></td>
+<td><code>vcml::generic::memory</code></td>
+<td>RW / Yes (DMI)</td>
+<td>External LPDDR4x/LPDDR5 Main Memory (Host DMI / mmap Fast-Path)</td>
+</tr>
+</tbody>
+</table>
+<h3>Sub-Bus Map: <code>LSIO_BASE</code> (Base <code>0x12000000</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Subregion</th>
+<th>Absolute Addr</th>
+<th>Offset</th>
+<th>Size</th>
+<th>Model</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UART0</code></td>
+<td><code>0x12000000</code></td>
+<td><code>+0x000000</code></td>
+<td>4 KiB</td>
+<td><code>vcml::serial::uart</code></td>
+<td>UART0 (AP Console)</td>
+</tr>
+<tr>
+<td><code>UART1_10</code></td>
+<td><code>0x12001000</code></td>
+<td><code>+0x001000</code></td>
+<td>40 KiB</td>
+<td><code>vcml::serial::uart</code></td>
+<td>UART1..UART10 (10x 4KB)</td>
+</tr>
+<tr>
+<td><code>SPI0_3</code></td>
+<td><code>0x12010000</code></td>
+<td><code>+0x010000</code></td>
+<td>16 KiB</td>
+<td><code>vcml::spi::ocspi</code></td>
+<td>4x SPI Master</td>
+</tr>
+<tr>
+<td><code>I2C0_6</code></td>
+<td><code>0x12020000</code></td>
+<td><code>+0x020000</code></td>
+<td>28 KiB</td>
+<td><code>vcml::i2c::ocores</code></td>
+<td>7x I2C Master</td>
+</tr>
+<tr>
+<td><code>SDIO0_1</code></td>
+<td><code>0x12030000</code></td>
+<td><code>+0x030000</code></td>
+<td>8 KiB</td>
+<td><code>vcml::sd::sdhci</code></td>
+<td>2x SDIO Controller</td>
+</tr>
+<tr>
+<td><code>CAN0_4</code></td>
+<td><code>0x12040000</code></td>
+<td><code>+0x040000</code></td>
+<td>20 KiB</td>
+<td><code>k3x::k3x_canfd</code></td>
+<td>5x CAN-FD Controller</td>
+</tr>
+<tr>
+<td><code>GPIO_BANKS</code></td>
+<td><code>0x12050000</code></td>
+<td><code>+0x050000</code></td>
+<td>20 KiB</td>
+<td><code>vcml::gpio::mmgpio</code></td>
+<td>5x 32-bit GPIO Banks (132 active pins)</td>
+</tr>
+<tr>
+<td><code>I2S0_5</code></td>
+<td><code>0x12080000</code></td>
+<td><code>+0x080000</code></td>
+<td>24 KiB</td>
+<td><code>k3x::k3x_i2s</code></td>
+<td>6x I2S/PCM (Synopsys dw_i2s)</td>
+</tr>
+<tr>
+<td><code>PWM0_19</code></td>
+<td><code>0x12090000</code></td>
+<td><code>+0x090000</code></td>
+<td>16 KiB</td>
+<td><code>k3x::k3x_pwm</code></td>
+<td>20x PWM Channels (OpenTitan pwm)</td>
+</tr>
+<tr>
+<td><code>IR_RX0_1</code></td>
+<td><code>0x120A0000</code></td>
+<td><code>+0x0A0000</code></td>
+<td>8 KiB</td>
+<td><code>k3x::k3x_ir_rx</code></td>
+<td>2x NEC IR-RX Receiver</td>
+</tr>
+<tr>
+<td><code>ESPI</code></td>
+<td><code>0x120B0000</code></td>
+<td><code>+0x0B0000</code></td>
+<td>4 KiB</td>
+<td><code>k3x::k3x_espi</code></td>
+<td>eSPI Channel Controller (Intel eSPI)</td>
+</tr>
+</tbody>
+</table>
+<h3>Sub-Bus Map: <code>RCPU_WINDOW</code> (Base <code>0x18000000</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Subregion</th>
+<th>Absolute Addr</th>
+<th>Offset</th>
+<th>Size</th>
+<th>Model</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RCPU_SRAM</code></td>
+<td><code>0x18000000</code></td>
+<td><code>+0x000000</code></td>
+<td>256 KiB</td>
+<td><code>vcml::generic::memory</code></td>
+<td>RT24 Local SRAM (256 KB)</td>
+</tr>
+<tr>
+<td><code>RCPU_PLIC</code></td>
+<td><code>0x18100000</code></td>
+<td><code>+0x100000</code></td>
+<td>256 KiB</td>
+<td><code>vcml::riscv::plic</code></td>
+<td>RT24 Local PLIC</td>
+</tr>
+<tr>
+<td><code>RCPU_CLINT</code></td>
+<td><code>0x18140000</code></td>
+<td><code>+0x140000</code></td>
+<td>64 KiB</td>
+<td><code>vcml::riscv::clint</code></td>
+<td>RT24 Local CLINT</td>
+</tr>
+<tr>
+<td><code>RCPU_UART0</code></td>
+<td><code>0x18200000</code></td>
+<td><code>+0x200000</code></td>
+<td>4 KiB</td>
+<td><code>vcml::serial::uart</code></td>
+<td>R_UART0 (Zephyr RT24 Console)</td>
+</tr>
+<tr>
+<td><code>RCPU_UART1_5</code></td>
+<td><code>0x18201000</code></td>
+<td><code>+0x201000</code></td>
+<td>20 KiB</td>
+<td><code>vcml::serial::uart</code></td>
+<td>R_UART1..5</td>
+</tr>
+<tr>
+<td><code>RCPU_GPIO</code></td>
+<td><code>0x18210000</code></td>
+<td><code>+0x210000</code></td>
+<td>8 KiB</td>
+<td><code>vcml::gpio::mmgpio</code></td>
+<td>36x R_GPIO</td>
+</tr>
+<tr>
+<td><code>RCPU_I2C</code></td>
+<td><code>0x18220000</code></td>
+<td><code>+0x220000</code></td>
+<td>8 KiB</td>
+<td><code>vcml::i2c::ocores</code></td>
+<td>2x R_I2C (Virtual PMIC)</td>
+</tr>
+<tr>
+<td><code>RCPU_SPI</code></td>
+<td><code>0x18230000</code></td>
+<td><code>+0x230000</code></td>
+<td>8 KiB</td>
+<td><code>vcml::spi::ocspi</code></td>
+<td>2x R_SPI (Virtual IMU)</td>
+</tr>
+<tr>
+<td><code>RCPU_CAN</code></td>
+<td><code>0x18240000</code></td>
+<td><code>+0x240000</code></td>
+<td>20 KiB</td>
+<td><code>k3x::k3x_canfd</code></td>
+<td>5x R_CAN-FD</td>
+</tr>
+<tr>
+<td><code>RCPU_GMAC</code></td>
+<td><code>0x18250000</code></td>
+<td><code>+0x250000</code></td>
+<td>4 KiB</td>
+<td><code>k3x::k3x_tsn_gmac</code></td>
+<td>R_GMAC</td>
+</tr>
+<tr>
+<td><code>RCPU_MISC</code></td>
+<td><code>0x18260000</code></td>
+<td><code>+0x260000</code></td>
+<td>16 KiB</td>
+<td><code>k3x::k3x_rcpu_misc</code></td>
+<td>R_PWM(10), R_I2S(2), R_eSPI, Wakeup</td>
+</tr>
+</tbody>
+</table>
+<h2>2. AP Cluster Wired Interrupts (RISC-V AIA APLIC)</h2>
+<table>
+<thead>
+<tr>
+<th>IRQ ID</th>
+<th>Source</th>
+<th>Target</th>
+<th>Trigger</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td><code>lsio.uart0</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART0 AP Console</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>lsio.uart1</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART1</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td><code>lsio.uart2</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART2</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>lsio.uart3</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART3</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td><code>lsio.uart4</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART4</td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td><code>lsio.uart5</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART5</td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td><code>lsio.uart6</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART6</td>
+</tr>
+<tr>
+<td><code>8</code></td>
+<td><code>lsio.uart7</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART7</td>
+</tr>
+<tr>
+<td><code>9</code></td>
+<td><code>lsio.uart8</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART8</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td><code>lsio.uart9</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART9</td>
+</tr>
+<tr>
+<td><code>11</code></td>
+<td><code>lsio.uart10</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UART10</td>
+</tr>
+<tr>
+<td><code>16</code></td>
+<td><code>lsio.spi0</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>SPI0..3 aggregate/ch0</td>
+</tr>
+<tr>
+<td><code>17</code></td>
+<td><code>lsio.i2c0</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>I2C0..6 aggregate/ch0</td>
+</tr>
+<tr>
+<td><code>18</code></td>
+<td><code>lsio.can0</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>CAN-FD0..4 aggregate/ch0</td>
+</tr>
+<tr>
+<td><code>19</code></td>
+<td><code>lsio.gpio0</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>GPIO Banks 0..4</td>
+</tr>
+<tr>
+<td><code>20</code></td>
+<td><code>lsio.sdio0</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>SDIO0</td>
+</tr>
+<tr>
+<td><code>21</code></td>
+<td><code>lsio.sdio1</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>SDIO1</td>
+</tr>
+<tr>
+<td><code>22</code></td>
+<td><code>lsio.i2s</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>6x I2S/PCM</td>
+</tr>
+<tr>
+<td><code>23</code></td>
+<td><code>lsio.pwm</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>20x PWM</td>
+</tr>
+<tr>
+<td><code>24</code></td>
+<td><code>lsio.ir_rx</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>2x IR-RX</td>
+</tr>
+<tr>
+<td><code>25</code></td>
+<td><code>lsio.espi</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>eSPI Channel</td>
+</tr>
+<tr>
+<td><code>32</code></td>
+<td><code>conn.emmc</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>eMMC 5.1 / SD 3.0</td>
+</tr>
+<tr>
+<td><code>33</code></td>
+<td><code>conn.ufs</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>UFS 2.2 UFSHCI</td>
+</tr>
+<tr>
+<td><code>34</code></td>
+<td><code>conn.qspi</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>QSPI Flash</td>
+</tr>
+<tr>
+<td><code>35</code></td>
+<td><code>conn.usb2</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>USB 2.0 Host</td>
+</tr>
+<tr>
+<td><code>36</code></td>
+<td><code>conn.gmac0</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>GMAC0 TSN</td>
+</tr>
+<tr>
+<td><code>37</code></td>
+<td><code>conn.gmac1</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>GMAC1 TSN</td>
+</tr>
+<tr>
+<td><code>38</code></td>
+<td><code>conn.gmac2</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>GMAC2 TSN</td>
+</tr>
+<tr>
+<td><code>40</code></td>
+<td><code>sysctl.mailbox_ap</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>Mailbox RT24 -&gt; AP Doorbell</td>
+</tr>
+<tr>
+<td><code>41</code></td>
+<td><code>sysctl.dma</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>System DMA Completion/Error</td>
+</tr>
+<tr>
+<td><code>42</code></td>
+<td><code>sysctl.wdog</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>Watchdog Timer</td>
+</tr>
+<tr>
+<td><code>43</code></td>
+<td><code>sysctl.rtc</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>RTC Alarm</td>
+</tr>
+<tr>
+<td><code>44</code></td>
+<td><code>sysctl.pmu</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>PMU Power/Thermal Event</td>
+</tr>
+<tr>
+<td><code>45</code></td>
+<td><code>sysctl.tsensor</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>T-Sensor Thermal Trip</td>
+</tr>
+<tr>
+<td><code>46</code></td>
+<td><code>sysctl.ciphers</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>Ciphers Engine Completion</td>
+</tr>
+<tr>
+<td><code>48</code></td>
+<td><code>mm.dpu0_vsync</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>DPU0 60Hz VSYNC</td>
+</tr>
+<tr>
+<td><code>49</code></td>
+<td><code>mm.dpu1_vsync</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>DPU1 60Hz VSYNC</td>
+</tr>
+<tr>
+<td><code>50</code></td>
+<td><code>mm.vpu</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>VPU DEC/ENC Done</td>
+</tr>
+<tr>
+<td><code>51</code></td>
+<td><code>mm.csi</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>MIPI-CSI A..D Frame Ready</td>
+</tr>
+<tr>
+<td><code>52</code></td>
+<td><code>mm.gpu</code></td>
+<td><code>ap_aplic</code></td>
+<td>level</td>
+<td>GPU Job Done</td>
+</tr>
+</tbody>
+</table>
+<h2>3. AP Cluster MSI Interrupts (RISC-V AIA IMSIC)</h2>
+<table>
+<thead>
+<tr>
+<th>MSI ID</th>
+<th>Source</th>
+<th>Target</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td><code>hsio.pcie</code></td>
+<td>IMSIC (<code>0x24000000</code>)</td>
+<td>PCIe 3.0 Root Complex MSI</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>hsio.usb3</code></td>
+<td>IMSIC (<code>0x24000000</code>)</td>
+<td>USB 3.0 xHCI MSI</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td><code>hsio.iommu</code></td>
+<td>IMSIC (<code>0x24000000</code>)</td>
+<td>RISC-V IOMMU Fault/CQ MSI</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>hsio.ucie</code></td>
+<td>IMSIC (<code>0x24000000</code>)</td>
+<td>UCIe Chiplet Remote Doorbell MSI</td>
+</tr>
+</tbody>
+</table>
+<h2>4. RCPU RT24 Local Interrupts (PLIC)</h2>
+<table>
+<thead>
+<tr>
+<th>IRQ ID</th>
+<th>Source</th>
+<th>Target</th>
+<th>Trigger</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td><code>sysctl.mailbox_rt</code></td>
+<td><code>rcpu_plic</code></td>
+<td>level</td>
+<td>Mailbox AP -&gt; RT24 Doorbell</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>rcpu.uart0</code></td>
+<td><code>rcpu_plic</code></td>
+<td>level</td>
+<td>R_UART0 Zephyr Console</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td><code>rcpu.gmac</code></td>
+<td><code>rcpu_plic</code></td>
+<td>level</td>
+<td>R_GMAC</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>rcpu.can0</code></td>
+<td><code>rcpu_plic</code></td>
+<td>level</td>
+<td>5x R_CAN-FD</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td><code>rcpu.spi0</code></td>
+<td><code>rcpu_plic</code></td>
+<td>level</td>
+<td>R_SPI0 (Virtual IMU)</td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td><code>rcpu.i2c0</code></td>
+<td><code>rcpu_plic</code></td>
+<td>level</td>
+<td>R_I2C0 (Virtual PMIC)</td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td><code>rcpu.wakeup</code></td>
+<td><code>rcpu_plic</code></td>
+<td>level</td>
+<td>Always-On Wakeup Trigger</td>
+</tr>
+</tbody>
+</table></article>
+</main>
+<script>
+  document.getElementById('themeBtn').onclick = () => {
+    const d = document.documentElement;
+    d.setAttribute('data-theme', d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+  const filter = document.getElementById('tableFilter');
+  filter.oninput = () => {
+    const q = filter.value.toLowerCase();
+    document.querySelectorAll('table tbody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+</script>
+</body>
+</html>

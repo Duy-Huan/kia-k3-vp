@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MSG_FILE="$1"
+FIRST_LINE="$(head -n 1 "${MSG_FILE}")"
+
+# Allow Merge commits
+if [[ "${FIRST_LINE}" =~ ^Merge\  ]]; then
+  exit 0
+fi
+
+# Conventional Commits: <type>(<scope>): <subject> or <type>: <subject>
+REGEX='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?(!)?: .{3,}$'
+if [[ ! "${FIRST_LINE}" =~ ${REGEX} ]]; then
+  echo "[commit-msg] ERROR: Commit message does not follow Conventional Commits."
+  echo "  Got:      ${FIRST_LINE}"
+  echo "  Expected: <type>(<scope>): <subject>"
+  echo "  Example:  feat(mailbox): implement dual-core doorbell IRQ"
+  exit 1
+fi
+exit 0

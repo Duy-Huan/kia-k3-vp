@@ -1,0 +1,10 @@
+{
+  "classic": {
+    "min_insts": 100,
+    "min_ipc": 0.01
+  },
+  "ruby": {
+    "min_insts": 100,
+    "min_ipc": 0.01
+  }
+}

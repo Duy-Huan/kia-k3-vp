@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K3x Series AI CPU — SystemC / VCML + QEMU System Architecture Modeling</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #d8e0ea;
+    --border-strong: #94a3b8;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+
+    /* Modeling Tiers */
+    --t-qemu: #1d4ed8;
+    --t-qemu-bg: #eff6ff;
+    --t-qemu-bd: #93c5fd;
+
+    --t-vcml: #047857;
+    --t-vcml-bg: #ecfdf5;
+    --t-vcml-bd: #6ee7b7;
+
+    --t-custom: #b45309;
+    --t-custom-bg: #fffbeb;
+    --t-custom-bd: #fcd34d;
+
+    --t-stub: #7c3aed;
+    --t-stub-bg: #f5f3ff;
+    --t-stub-bd: #c4b5fd;
+
+    --t-bus: #b91c1c;
+    --t-bus-bg: #fef2f2;
+    --t-bus-bd: #fca5a5;
+
+    --t-host: #334155;
+    --t-host-bg: #f1f5f9;
+    --t-host-bd: #cbd5e1;
+
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #263348;
+    --border-strong: #475569;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-soft: #94a3b8;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a5f;
+
+    --t-qemu: #60a5fa;
+    --t-qemu-bg: #172554;
+    --t-qemu-bd: #2563eb;
+
+    --t-vcml: #34d399;
+    --t-vcml-bg: #064e3b;
+    --t-vcml-bd: #10b981;
+
+    --t-custom: #fbbf24;
+    --t-custom-bg: #451a03;
+    --t-custom-bd: #d97706;
+
+    --t-stub: #c4b5fd;
+    --t-stub-bg: #2e1065;
+    --t-stub-bd: #7c3aed;
+
+    --t-bus: #f87171;
+    --t-bus-bg: #450a0a;
+    --t-bus-bd: #dc2626;
+
+    --t-host: #cbd5e1;
+    --t-host-bg: #1e293b;
+    --t-host-bd: #475569;
+
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #1d4ed8, #0f766e);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    letter-spacing: 0.5px;
+    font-family: var(--mono);
+  }
+  .brand h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .brand p {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  }
+
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+
+  /* Main Container */
+  main {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 18px 20px 40px;
+  }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* Toolbar & Legend */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { border-color: var(--border-strong); color: var(--text); }
+  .pill.active {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.qemu { background: var(--t-qemu); }
+  .dot.vcml { background: var(--t-vcml); }
+  .dot.custom { background: var(--t-custom); }
+  .dot.stub { background: var(--t-stub); }
+  .dot.dmi { background: #16a34a; }
+  .dot.irq { background: #dc2626; }
+  .dot.dma { background: #9333ea; }
+
+  .zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .z-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .z-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Architecture Layout: Diagram + Inspector */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 370px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1200px) {
+    .arch-grid { grid-template-columns: 1fr; }
+  }
+
+  .canvas-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+  }
+  .svg-viewport {
+    width: 100%;
+    overflow: auto;
+    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 20px 20px;
+    padding: 10px;
+  }
+  svg#archSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 980px;
+    transition: transform 0.2s ease;
+    transform-origin: top left;
+  }
+
+  /* Interactive SVG Styles */
+  .node-box {
+    cursor: pointer;
+    transition: opacity 0.2s ease, filter 0.15s ease;
+  }
+  .node-box:hover rect.box-bg {
+    filter: brightness(0.96);
+    stroke-width: 2.4;
+  }
+  [data-theme="dark"] .node-box:hover rect.box-bg {
+    filter: brightness(1.18);
+  }
+  .node-box.selected rect.box-bg {
+    stroke: #2563eb !important;
+    stroke-width: 3 !important;
+    filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.45));
+  }
+  .dimmed {
+    opacity: 0.18 !important;
+  }
+  .path-highlight {
+    stroke-width: 3.5 !important;
+    opacity: 1 !important;
+  }
+
+  /* Inspector Panel */
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+  .insp-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .tier-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+  }
+  .tier-badge.qemu { background: var(--t-qemu-bg); color: var(--t-qemu); border: 1px solid var(--t-qemu-bd); }
+  .tier-badge.vcml { background: var(--t-vcml-bg); color: var(--t-vcml); border: 1px solid var(--t-vcml-bd); }
+  .tier-badge.custom { background: var(--t-custom-bg); color: var(--t-custom); border: 1px solid var(--t-custom-bd); }
+  .tier-badge.stub { background: var(--t-stub-bg); color: var(--t-stub); border: 1px solid var(--t-stub-bd); }
+  .tier-badge.bus { background: var(--t-bus-bg); color: var(--t-bus); border: 1px solid var(--t-bus-bd); }
+  .tier-badge.host { background: var(--t-host-bg); color: var(--t-host); border: 1px solid var(--t-host-bd); }
+
+  .insp-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .insp-sub {
+    font-size: 12.5px;
+    color: var(--text-soft);
+    font-family: var(--mono);
+  }
+  .insp-section {
+    margin-bottom: 14px;
+  }
+  .insp-section h4 {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .insp-section p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .kv-list {
+    display: grid;
+    gap: 6px;
+  }
+  .kv-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+  .kv-item strong {
+    display: block;
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-bottom: 2px;
+  }
+  .kv-item code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    word-break: break-word;
+  }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .mini-code {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    overflow-x: auto;
+    line-height: 1.5;
+    white-space: pre;
+  }
+
+  /* Content Cards for other tabs */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: 17px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h3 {
+    font-size: 14.5px;
+    margin: 14px 0 8px;
+    color: var(--accent);
+  }
+  .card p, .card li {
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+  .card ul { padding-left: 20px; margin-bottom: 10px; }
+  .card li { margin-bottom: 5px; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+    gap: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-2);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-soft);
+    font-weight: 700;
+  }
+  td code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface-2);
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  tr:hover td { background: var(--surface-2); }
+
+  .code-block-wrap {
+    position: relative;
+    margin-top: 10px;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #334155; }
+  pre.code-full {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 11px 15px;
+    border-radius: 0 7px 7px 0;
+    margin: 12px 0;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-box span.lbl { font-size: 11px; color: var(--text-soft); text-transform: uppercase; font-weight: 700; }
+  .stat-box span.val { font-size: 15px; font-weight: 700; color: var(--text); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">K3x VP</div>
+    <div>
+      <h1>K3x Series AI CPU — SystemC / VCML + QEMU Architecture Modeling</h1>
+      <p>Virtual Platform Blueprint (Loosely-Timed TLM-2.0 + DMI) • Click vào từng khối trong sơ đồ để xem chi tiết thiết kế</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="diagram">Sơ đồ Kiến trúc</button>
+      <button class="tab-btn" data-tab="integration">QEMU ↔ VCML Bridge</button>
+      <button class="tab-btn" data-tab="memmap">Memory Map &amp; IRQ</button>
+      <button class="tab-btn" data-tab="code">SystemC/VCML C++ Skeleton</button>
+    </div>
+    <button class="theme-btn" id="themeToggle">Chế độ tối</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: INTERACTIVE ARCHITECTURE DIAGRAM -->
+  <section id="tab-diagram" class="view-section active">
+    <div class="summary-strip">
+      <div class="stat-box">
+        <span class="lbl">Main CPU Host</span>
+        <span class="val">QEMU RV64 (6 Cores SMP)</span>
+      </div>
+      <div class="stat-box">
+        <span class="lbl">Real-Time Core</span>
+        <span class="val">RT24 (QEMU / ISS + Zephyr)</span>
+      </div>
+      <div class="stat-box">
+        <span class="lbl">Interconnect</span>
+        <span class="val">TLM-2.0 LT + DMI Fabrix</span>
+      </div>
+      <div class="stat-box">
+        <span class="lbl">Interrupt Arch</span>
+        <span class="val">RISC-V AIA (APLIC + IMSIC)</span>
+      </div>
+      <div class="stat-box">
+        <span class="lbl">Target Firmware</span>
+        <span class="val">OpenSBI + U-Boot + Linux</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group">
+        <span class="filter-label">Lọc lớp mô phỏng:</span>
+        <button class="pill active" data-filter="all">Tất cả</button>
+        <button class="pill" data-filter="qemu"><span class="dot qemu"></span>QEMU CPU Host</button>
+        <button class="pill" data-filter="vcml"><span class="dot vcml"></span>VCML Built-in</button>
+        <button class="pill" data-filter="custom"><span class="dot custom"></span>Custom VCML Peripheral</button>
+        <button class="pill" data-filter="stub"><span class="dot stub"></span>Stub / Host Offload</button>
+        <button class="pill" data-filter="dmi"><span class="dot dmi"></span>DMI Fast-Path</button>
+        <button class="pill" data-filter="irq"><span class="dot irq"></span>IRQ / Control</button>
+        <button class="pill" data-filter="dma"><span class="dot dma"></span>DMA Master Paths</button>
+      </div>
+      <div class="zoom-controls">
+        <button class="z-btn" id="zoomOut">−</button>
+        <span id="zoomPct" style="font-size:12px;font-family:var(--mono);min-width:44px;text-align:center;">100%</span>
+        <button class="z-btn" id="zoomIn">+</button>
+        <button class="z-btn" id="zoomReset">Reset</button>
+      </div>
+    </div>
+
+    <div class="arch-grid">
+      <div class="canvas-card">
+        <div class="svg-viewport" id="svgViewport">
+          <svg id="archSvg" viewBox="0 0 1440 1050" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Arrow Markers -->
+              <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+              </marker>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+              </marker>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+              </marker>
+              <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9333ea"/>
+              </marker>
+              <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+              </marker>
+
+              <linearGradient id="busGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="50%" stop-color="#d97706"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <linearGradient id="qemuGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1d4ed8"/>
+                <stop offset="100%" stop-color="#2563eb"/>
+              </linearGradient>
+              <linearGradient id="bridgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0f766e"/>
+                <stop offset="100%" stop-color="#047857"/>
+              </linearGradient>
+            </defs>
+
+            <!-- OUTER SYSTEMC PLATFORM BOUNDARY -->
+            <rect x="14" y="12" width="1412" height="1026" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+            <text x="32" y="37" font-size="14" font-weight="800" fill="var(--text)" font-family="var(--sans)">
+              k3x_soc : vcml::system  —  SystemC TLM-2.0 (LT) + VCML + QEMU Virtual Platform
+            </text>
+            <text x="1408" y="37" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--text-soft)" font-family="var(--mono)">
+              Quantum: 10–100 µs | DMI Enabled | GDB + VSP Debug
+            </text>
+
+            <!-- ================= LAYER 1: CPU HOST DOMAIN ================= -->
+            <!-- QEMU Main Computing Unit Container -->
+            <g class="node-box" data-id="qemu-main" data-tier="qemu">
+              <rect class="box-bg" x="32" y="54" width="932" height="168" rx="10" fill="var(--t-qemu-bg)" stroke="var(--t-qemu-bd)" stroke-width="1.8"/>
+              <rect x="32" y="54" width="932" height="28" rx="10" fill="url(#qemuGrad)"/>
+              <rect x="32" y="72" width="932" height="10" fill="url(#qemuGrad)"/>
+              <text x="46" y="73" font-size="12.5" font-weight="700" fill="#ffffff">
+                QEMU MAIN CPU HOST  (qemu-system-riscv64 — TCG SMP 6-Core Computing Unit)
+              </text>
+              <text x="950" y="73" text-anchor="end" font-size="11" fill="#dbeafe" font-family="var(--mono)">
+                -machine k3x-tlm | Linux / OpenSBI
+              </text>
+            </g>
+
+            <!-- Cluster A -->
+            <g class="node-box" data-id="cluster-a" data-tier="qemu">
+              <rect class="box-bg" x="48" y="92" width="214" height="118" rx="7" fill="var(--surface)" stroke="var(--t-qemu)" stroke-width="1.4"/>
+              <text x="58" y="110" font-size="12" font-weight="700" fill="var(--t-qemu)">Cluster A — X100 Core0</text>
+              <text x="58" y="127" font-size="10.8" fill="var(--text)" font-family="var(--mono)">RV64GCVBH + FPU + Vector</text>
+              <rect x="58" y="135" width="194" height="22" rx="4" fill="var(--t-stub-bg)" stroke="var(--t-stub-bd)" stroke-width="1"/>
+              <text x="155" y="150" text-anchor="middle" font-size="10.2" font-weight="600" fill="var(--t-stub)">AI Ext: QEMU Custom Helper</text>
+              <text x="58" y="174" font-size="10.2" fill="var(--text-soft)">64K I-Cache | 64K D-Cache</text>
+              <text x="58" y="190" font-size="10.2" fill="var(--text-soft)">4MB L2 Cache (Functional/TCG)</text>
+              <text x="58" y="203" font-size="9.5" fill="var(--t-qemu)" font-family="var(--mono)">hartid=0 • Big Core</text>
+            </g>
+
+            <!-- Cluster B -->
+            <g class="node-box" data-id="cluster-b" data-tier="qemu">
+              <rect class="box-bg" x="274" y="92" width="214" height="118" rx="7" fill="var(--surface)" stroke="var(--t-qemu)" stroke-width="1.4"/>
+              <text x="284" y="110" font-size="12" font-weight="700" fill="var(--t-qemu)">Cluster B — X100 Core0</text>
+              <text x="284" y="127" font-size="10.8" fill="var(--text)" font-family="var(--mono)">RV64GCVBH + FPU + Vector</text>
+              <rect x="284" y="135" width="194" height="22" rx="4" fill="var(--t-stub-bg)" stroke="var(--t-stub-bd)" stroke-width="1"/>
+              <text x="381" y="150" text-anchor="middle" font-size="10.2" font-weight="600" fill="var(--t-stub)">AI Ext: QEMU Custom Helper</text>
+              <text x="284" y="174" font-size="10.2" fill="var(--text-soft)">64K I-Cache | 64K D-Cache</text>
+              <text x="284" y="190" font-size="10.2" fill="var(--text-soft)">4MB L2 Cache (Functional/TCG)</text>
+              <text x="284" y="203" font-size="9.5" fill="var(--t-qemu)" font-family="var(--mono)">hartid=1 • Big Core</text>
+            </g>
+
+            <!-- Cluster C -->
+            <g class="node-box" data-id="cluster-c" data-tier="qemu">
+              <rect class="box-bg" x="500" y="92" width="220" height="118" rx="7" fill="var(--surface)" stroke="var(--t-qemu)" stroke-width="1.4"/>
+              <text x="510" y="110" font-size="12" font-weight="700" fill="var(--t-qemu)">Cluster C — 2× A100 Cores</text>
+              <text x="510" y="127" font-size="10.8" fill="var(--text)" font-family="var(--mono)">A100 Core0, Core1 (RV64GCVB)</text>
+              <rect x="510" y="135" width="200" height="22" rx="4" fill="var(--t-vcml-bg)" stroke="var(--t-vcml-bd)" stroke-width="1"/>
+              <text x="610" y="150" text-anchor="middle" font-size="10.2" font-weight="600" fill="var(--t-vcml)">1.5MB TCM → VCML SRAM (DMI)</text>
+              <text x="510" y="174" font-size="10.2" fill="var(--text-soft)">32K I / 32K D | Vector + AI</text>
+              <text x="510" y="190" font-size="10.2" fill="var(--text-soft)">1MB L2 Cache (Functional)</text>
+              <text x="510" y="203" font-size="9.5" fill="var(--t-qemu)" font-family="var(--mono)">hartid=2,3 • Efficiency</text>
+            </g>
+
+            <!-- Cluster D -->
+            <g class="node-box" data-id="cluster-d" data-tier="qemu">
+              <rect class="box-bg" x="732" y="92" width="218" height="118" rx="7" fill="var(--surface)" stroke="var(--t-qemu)" stroke-width="1.4"/>
+              <text x="742" y="110" font-size="12" font-weight="700" fill="var(--t-qemu)">Cluster D — 2× A100 Cores</text>
+              <text x="742" y="127" font-size="10.8" fill="var(--text)" font-family="var(--mono)">A100 Core0, Core1 (RV64GCVB)</text>
+              <rect x="742" y="135" width="198" height="22" rx="4" fill="var(--t-vcml-bg)" stroke="var(--t-vcml-bd)" stroke-width="1"/>
+              <text x="841" y="150" text-anchor="middle" font-size="10.2" font-weight="600" fill="var(--t-vcml)">1.5MB TCM → VCML SRAM (DMI)</text>
+              <text x="742" y="174" font-size="10.2" fill="var(--text-soft)">32K I / 32K D | Vector + AI</text>
+              <text x="742" y="190" font-size="10.2" fill="var(--text-soft)">1MB L2 Cache (Functional)</text>
+              <text x="742" y="203" font-size="9.5" fill="var(--t-qemu)" font-family="var(--mono)">hartid=4,5 • Efficiency</text>
+            </g>
+
+            <!-- RCPU SUBSYSTEM CONTAINER -->
+            <g class="node-box" data-id="rcpu-sub" data-tier="qemu">
+              <rect class="box-bg" x="984" y="54" width="424" height="168" rx="10" fill="var(--t-vcml-bg)" stroke="var(--t-vcml-bd)" stroke-width="1.8"/>
+              <rect x="984" y="54" width="424" height="28" rx="10" fill="#0f766e"/>
+              <rect x="984" y="72" width="424" height="10" fill="#0f766e"/>
+              <text x="998" y="73" font-size="12.5" font-weight="700" fill="#ffffff">
+                RCPU SUBSYSTEM (Real-Time Domain)
+              </text>
+              <text x="1396" y="73" text-anchor="end" font-size="10.5" fill="#ccfbf1" font-family="var(--mono)">
+                ZephyrOS / RTOS
+              </text>
+            </g>
+
+            <!-- RT24 CPU -->
+            <g class="node-box" data-id="rt24-cpu" data-tier="qemu">
+              <rect class="box-bg" x="998" y="92" width="188" height="118" rx="7" fill="var(--t-qemu-bg)" stroke="var(--t-qemu)" stroke-width="1.4"/>
+              <text x="1008" y="110" font-size="12" font-weight="700" fill="var(--t-qemu)">RT24 RISC-V RT CPU</text>
+              <text x="1008" y="128" font-size="10.5" fill="var(--text)" font-family="var(--mono)">QEMU RV32/64 #2</text>
+              <text x="1008" y="144" font-size="10.5" fill="var(--text-soft)">hoặc vcml::processor</text>
+              <text x="1008" y="160" font-size="10.5" fill="var(--text-soft)">(Spike / SIM-V ISS)</text>
+              <text x="1008" y="182" font-size="10" fill="var(--t-qemu)" font-family="var(--mono)">Safety / Wakeup / PMIC</text>
+              <text x="1008" y="198" font-size="9.5" fill="var(--text-soft)">IPC via Mailbox + Spinlock</text>
+            </g>
+
+            <!-- RCPU Peripherals -->
+            <g class="node-box" data-id="rcpu-periph" data-tier="vcml">
+              <rect class="box-bg" x="1196" y="92" width="200" height="118" rx="7" fill="var(--surface)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="1206" y="110" font-size="11.5" font-weight="700" fill="var(--t-vcml)">RCPU Local VCML IPs</text>
+              <text x="1206" y="128" font-size="10.3" fill="var(--text)" font-family="var(--mono)">R_GMAC • 5×R_CAN-FD</text>
+              <text x="1206" y="144" font-size="10.3" fill="var(--text)" font-family="var(--mono)">2×R_SPI • R_eSPI</text>
+              <text x="1206" y="160" font-size="10.3" fill="var(--text)" font-family="var(--mono)">2×R_I2S • 2×R_I2C</text>
+              <text x="1206" y="176" font-size="10.3" fill="var(--text)" font-family="var(--mono)">10×R_PWM • 36×R_GPIO</text>
+              <text x="1206" y="192" font-size="10.3" fill="var(--text)" font-family="var(--mono)">6×R_UART → PMIC/IMU</text>
+            </g>
+
+            <!-- ================= LAYER 2: BRIDGE LAYER ================= -->
+            <g class="node-box" data-id="qemu-bridge" data-tier="vcml">
+              <rect class="box-bg" x="32" y="248" width="932" height="58" rx="8" fill="url(#bridgeGrad)" stroke="#065f46" stroke-width="1.5"/>
+              <text x="48" y="271" font-size="13" font-weight="700" fill="#ffffff">
+                QEMU ↔ SystemC / VCML TLM-2.0 BRIDGE  (Coherent Interconnect Abstraction)
+              </text>
+              <text x="48" y="291" font-size="11" fill="#d1fae5" font-family="var(--mono)">
+                Option A: In-Process OCX (vcml::processor + DMI)  |  Option B: Out-of-Process libsystemctlm-soc (Remote-Port Unix Socket)
+              </text>
+              <text x="950" y="276" text-anchor="end" font-size="10.5" font-weight="700" fill="#fef08a" font-family="var(--mono)">
+                tlm_initiator_socket&lt;64&gt; + DMI
+              </text>
+              <text x="950" y="292" text-anchor="end" font-size="10.5" fill="#fde68a" font-family="var(--mono)">
+                irq_target_socket + rst/clk
+              </text>
+            </g>
+
+            <g class="node-box" data-id="rcpu-bus" data-tier="vcml">
+              <rect class="box-bg" x="984" y="248" width="424" height="58" rx="8" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.5"/>
+              <text x="1000" y="271" font-size="12.5" font-weight="700" fill="var(--t-vcml)">
+                RCPU Local Bus (vcml::generic::bus) &amp; Bridge
+              </text>
+              <text x="1000" y="291" font-size="10.5" fill="var(--text-muted)" font-family="var(--mono)">
+                Always-On Power Domain • Wakeup-Trigger • Ext-Codec
+              </text>
+            </g>
+
+            <!-- ================= LAYER 3: MAIN FABRIX BUS ================= -->
+            <g class="node-box" data-id="main-fabrix" data-tier="bus">
+              <rect class="box-bg" x="32" y="334" width="1376" height="46" rx="8" fill="url(#busGrad)" stroke="#92400e" stroke-width="1.8"/>
+              <text x="52" y="362" font-size="14" font-weight="800" fill="#ffffff" letter-spacing="0.4">
+                MAIN FABRIX BUS  —  vcml::generic::bus (64-bit TLM-2.0 Address Decoder, Arbitrator &amp; DMI Router)
+              </text>
+              <text x="1390" y="361" text-anchor="end" font-size="11" font-weight="600" fill="#fef3c7" font-family="var(--mono)">
+                b_transport() / get_direct_mem_ptr() / transport_dbg()
+              </text>
+            </g>
+
+            <!-- ================= LAYER 4: CORE SYSTEMC/VCML SUBSYSTEMS ================= -->
+            <!-- COL 1: MEMORY & CHIPLET -->
+            <rect x="32" y="408" width="322" height="252" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="44" y="427" font-size="11.5" font-weight="800" fill="var(--text-soft)" font-family="var(--mono)">MEMORY &amp; CHIPLET SUBSYSTEM</text>
+
+            <g class="node-box" data-id="int-mem" data-tier="vcml">
+              <rect class="box-bg" x="44" y="438" width="298" height="62" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="54" y="456" font-size="11.8" font-weight="700" fill="var(--t-vcml)">Internal Memory (vcml::generic::memory)</text>
+              <text x="54" y="473" font-size="10.5" fill="var(--text)" font-family="var(--mono)">ROM 128KB (RO) • SRAM 512KB (RW+DMI)</text>
+              <text x="54" y="489" font-size="10" fill="var(--text-soft)">+ Cluster C/D 3MB TCM Mapped Region</text>
+            </g>
+
+            <g class="node-box" data-id="ext-ddr" data-tier="vcml">
+              <rect class="box-bg" x="44" y="510" width="298" height="72" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="54" y="528" font-size="11.8" font-weight="700" fill="var(--t-vcml)">External Memory Interface (LPDDR4x/5)</text>
+              <text x="54" y="545" font-size="10.5" fill="var(--text)" font-family="var(--mono)">2× DDR Ctrl → vcml::generic::memory (≤32GB)</text>
+              <text x="54" y="561" font-size="10" fill="var(--t-stub)" font-weight="600">2× DDR PHY → Register Stub (Init/Training)</text>
+              <text x="54" y="575" font-size="9.8" fill="#16a34a" font-weight="700" font-family="var(--mono)">⚡ Host RAM Direct DMI Zero-Overhead Path</text>
+            </g>
+
+            <g class="node-box" data-id="chiplet-ucie" data-tier="custom">
+              <rect class="box-bg" x="44" y="592" width="298" height="56" rx="6" fill="var(--t-custom-bg)" stroke="var(--t-custom)" stroke-width="1.4"/>
+              <text x="54" y="610" font-size="11.8" font-weight="700" fill="var(--t-custom)">Chiplet — UCIe 64GB/s Bridge</text>
+              <text x="54" y="627" font-size="10.3" fill="var(--text)" font-family="var(--mono)">Custom vcml::peripheral + TLM Socket Bridge</text>
+              <text x="54" y="641" font-size="9.8" fill="var(--text-soft)">Multi-Die Co-Sim via TCP/Unix Socket</text>
+            </g>
+
+            <!-- COL 2: SYSTEM CONTROL SYSTEM -->
+            <rect x="370" y="408" width="352" height="252" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="382" y="427" font-size="11.5" font-weight="800" fill="var(--text-soft)" font-family="var(--mono)">SYSTEM CONTROL &amp; SECURITY</text>
+
+            <g class="node-box" data-id="aia-irq" data-tier="vcml">
+              <rect class="box-bg" x="382" y="438" width="160" height="62" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="391" y="456" font-size="11.5" font-weight="700" fill="var(--t-vcml)">RISC-V AIA</text>
+              <text x="391" y="472" font-size="10.2" fill="var(--text)" font-family="var(--mono)">APLIC + IMSIC</text>
+              <text x="391" y="488" font-size="9.8" fill="#dc2626" font-weight="600">Wired &amp; MSI → QEMU</text>
+            </g>
+
+            <g class="node-box" data-id="ipc-dma" data-tier="custom">
+              <rect class="box-bg" x="550" y="438" width="160" height="62" rx="6" fill="var(--t-custom-bg)" stroke="var(--t-custom)" stroke-width="1.4"/>
+              <text x="559" y="456" font-size="11.5" font-weight="700" fill="var(--t-custom)">Mailbox / Spinlock / DMA</text>
+              <text x="559" y="472" font-size="10.2" fill="var(--text)" font-family="var(--mono)">Custom vcml::peripheral</text>
+              <text x="559" y="488" font-size="9.8" fill="#9333ea" font-weight="600">DMA = TLM Initiator</text>
+            </g>
+
+            <g class="node-box" data-id="pmu-clk" data-tier="custom">
+              <rect class="box-bg" x="382" y="510" width="328" height="66" rx="6" fill="var(--t-custom-bg)" stroke="var(--t-custom)" stroke-width="1.4"/>
+              <text x="391" y="528" font-size="11.5" font-weight="700" fill="var(--t-custom)">Management Unit (PMU, Clock &amp; Reset, RTC, WDOG)</text>
+              <text x="391" y="544" font-size="10.2" fill="var(--text)" font-family="var(--mono)">vcml::generic::clock/reset • Main PMU • T-Sensor</text>
+              <text x="391" y="560" font-size="10" fill="var(--t-stub)">24M XTALOSC &amp; PLLs (Freq Reg Stub) • Boot ROM</text>
+            </g>
+
+            <g class="node-box" data-id="sec-ciphers" data-tier="custom">
+              <rect class="box-bg" x="382" y="586" width="218" height="62" rx="6" fill="var(--t-custom-bg)" stroke="var(--t-custom)" stroke-width="1.4"/>
+              <text x="391" y="604" font-size="11.5" font-weight="700" fill="var(--t-custom)">Security, Efuse &amp; Ciphers</text>
+              <text x="391" y="620" font-size="10.1" fill="var(--text)" font-family="var(--mono)">TRNG/AES/ECC/RSA/SHA</text>
+              <text x="391" y="636" font-size="10.1" fill="var(--text-soft)">SM2/SM3/SM4 → OpenSSL/GmSSL</text>
+            </g>
+
+            <g class="node-box" data-id="debug-unit" data-tier="vcml">
+              <rect class="box-bg" x="608" y="586" width="102" height="62" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="617" y="604" font-size="11.5" font-weight="700" fill="var(--t-vcml)">Debug</text>
+              <text x="617" y="620" font-size="10" fill="var(--text)" font-family="var(--mono)">GDB Server</text>
+              <text x="617" y="636" font-size="10" fill="var(--text-soft)">VCML VSP</text>
+            </g>
+
+            <!-- COL 3: GPU, VPU, DISPLAY -->
+            <rect x="738" y="408" width="320" height="252" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="750" y="427" font-size="11.5" font-weight="800" fill="var(--text-soft)" font-family="var(--mono)">MULTIMEDIA &amp; DISPLAY</text>
+
+            <g class="node-box" data-id="gpu-block" data-tier="stub">
+              <rect class="box-bg" x="750" y="438" width="296" height="58" rx="6" fill="var(--t-stub-bg)" stroke="var(--t-stub)" stroke-width="1.4"/>
+              <text x="760" y="456" font-size="11.8" font-weight="700" fill="var(--t-stub)">GPU (OpenCL / OpenGLES / Vulkan)</text>
+              <text x="760" y="472" font-size="10.2" fill="var(--text)" font-family="var(--mono)">VirtIO-GPU (Virgl Host) hoặc MMIO Reg Stub</text>
+              <text x="760" y="487" font-size="9.8" fill="var(--text-soft)">Driver probe + Job submit IRQ simulation</text>
+            </g>
+
+            <g class="node-box" data-id="vpu-csi" data-tier="stub">
+              <rect class="box-bg" x="750" y="506" width="296" height="68" rx="6" fill="var(--t-stub-bg)" stroke="var(--t-stub)" stroke-width="1.4"/>
+              <text x="760" y="524" font-size="11.8" font-weight="700" fill="var(--t-stub)">VPU (H.264/H.265 4K) + 4× MIPI-CSI</text>
+              <text x="760" y="541" font-size="10.2" fill="var(--text)" font-family="var(--mono)">DEC 4K120 / ENC 4K60 → FFmpeg Host Offload</text>
+              <text x="760" y="558" font-size="10" fill="var(--text-soft)">MIPI-CSIA/B (4-lane), C/D (2-lane) → Frame Injector</text>
+            </g>
+
+            <g class="node-box" data-id="dpu-display" data-tier="custom">
+              <rect class="box-bg" x="750" y="584" width="296" height="64" rx="6" fill="var(--t-custom-bg)" stroke="var(--t-custom)" stroke-width="1.4"/>
+              <text x="760" y="602" font-size="11.8" font-weight="700" fill="var(--t-custom)">Display Controllers (DPU0 &amp; DPU1)</text>
+              <text x="760" y="619" font-size="10.2" fill="var(--text)" font-family="var(--mono)">3840px Buf → vcml::ui::display (VNC/SDL2)</text>
+              <text x="760" y="636" font-size="10" fill="var(--t-stub)">MIPI-DSI (8-lane), eDP/DP0, eDP/DP1 (Stubs)</text>
+            </g>
+
+            <!-- COL 4: HIGH SPEED I/O -->
+            <rect x="1074" y="408" width="334" height="252" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="1086" y="427" font-size="11.5" font-weight="800" fill="var(--text-soft)" font-family="var(--mono)">HIGH SPEED I/O SUBSYSTEM</text>
+
+            <g class="node-box" data-id="iommu" data-tier="custom">
+              <rect class="box-bg" x="1086" y="438" width="310" height="52" rx="6" fill="var(--t-custom-bg)" stroke="var(--t-custom)" stroke-width="1.4"/>
+              <text x="1096" y="456" font-size="11.8" font-weight="700" fill="var(--t-custom)">IOMMU (RISC-V IOMMU / TLM Translator)</text>
+              <text x="1096" y="473" font-size="10.2" fill="var(--text)" font-family="var(--mono)">IOVA → PA Page Table Walk / Bypass Mode</text>
+            </g>
+
+            <g class="node-box" data-id="pcie-root" data-tier="vcml">
+              <rect class="box-bg" x="1086" y="500" width="310" height="52" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="1096" y="518" font-size="11.8" font-weight="700" fill="var(--t-vcml)">PCIe 3.0 Root Complex (vcml::pci::root)</text>
+              <text x="1096" y="535" font-size="10.2" fill="var(--text)" font-family="var(--mono)">x8, x2, x2, x1 + Combo • ECAM + MSI → AIA</text>
+            </g>
+
+            <g class="node-box" data-id="usb3-hsio" data-tier="vcml">
+              <rect class="box-bg" x="1086" y="562" width="310" height="44" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="1096" y="580" font-size="11.5" font-weight="700" fill="var(--t-vcml)">USB 3.0 (2× Host, 1× Combo, 1× DRD)</text>
+              <text x="1096" y="596" font-size="10.1" fill="var(--text)" font-family="var(--mono)">xHCI Controller + vcml::usb Protocol</text>
+            </g>
+
+            <g class="node-box" data-id="serdes-phy" data-tier="stub">
+              <rect class="box-bg" x="1086" y="614" width="310" height="36" rx="6" fill="var(--t-stub-bg)" stroke="var(--t-stub)" stroke-width="1.4"/>
+              <text x="1096" y="636" font-size="11" font-weight="700" fill="var(--t-stub)">SerDes 8-Lane PHY &amp; USB3.0 PHY → Reg Stubs</text>
+            </g>
+
+            <!-- ================= LAYER 5: CONNECTIVITY & LOW SPEED I/O ================= -->
+            <!-- CONNECTIVITY SUBSYSTEM -->
+            <rect x="32" y="684" width="690" height="170" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="44" y="704" font-size="11.5" font-weight="800" fill="var(--text-soft)" font-family="var(--mono)">CONNECTIVITY SUBSYSTEM (vcml::component)</text>
+
+            <g class="node-box" data-id="emmc-sd" data-tier="vcml">
+              <rect class="box-bg" x="44" y="716" width="212" height="60" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="54" y="735" font-size="11.5" font-weight="700" fill="var(--t-vcml)">eMMC 5.1 / SD 3.0</text>
+              <text x="54" y="751" font-size="10.2" fill="var(--text)" font-family="var(--mono)">vcml::sd::sdhci + sdcard</text>
+              <text x="54" y="766" font-size="9.8" fill="var(--text-soft)">RootFS .img + ADMA2 Master</text>
+            </g>
+
+            <g class="node-box" data-id="ufs-qspi" data-tier="custom">
+              <rect class="box-bg" x="268" y="716" width="214" height="60" rx="6" fill="var(--t-custom-bg)" stroke="var(--t-custom)" stroke-width="1.4"/>
+              <text x="278" y="735" font-size="11.5" font-weight="700" fill="var(--t-custom)">UFS 2.2 &amp; QSPI Flash</text>
+              <text x="278" y="751" font-size="10.2" fill="var(--text)" font-family="var(--mono)">Custom UFSHCI + QSPI</text>
+              <text x="278" y="766" font-size="9.8" fill="var(--text-soft)">NOR/NAND + UFS Disk Image</text>
+            </g>
+
+            <g class="node-box" data-id="gmac-tsn" data-tier="vcml">
+              <rect class="box-bg" x="494" y="716" width="216" height="60" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="504" y="735" font-size="11.5" font-weight="700" fill="var(--t-vcml)">3× GMAC (TSN)</text>
+              <text x="504" y="751" font-size="10.2" fill="var(--text)" font-family="var(--mono)">vcml::eth + Custom TSN Regs</text>
+              <text x="504" y="766" font-size="9.8" fill="var(--text-soft)">100/1000M PHY → TAP/SLIRP</text>
+            </g>
+
+            <g class="node-box" data-id="usb2-host" data-tier="vcml">
+              <rect class="box-bg" x="44" y="788" width="666" height="54" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="56" y="809" font-size="11.5" font-weight="700" fill="var(--t-vcml)">USB 2.0 Host Controller (EHCI / OHCI) + Virtual USB 2.0 HUB</text>
+              <text x="56" y="827" font-size="10.3" fill="var(--text)" font-family="var(--mono)">vcml::usb_initiator_socket → Virtual HID / Mass Storage / CDC-ACM Devices</text>
+            </g>
+
+            <!-- LOW SPEED I/O SUBSYSTEM -->
+            <rect x="738" y="684" width="670" height="170" rx="9" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="750" y="704" font-size="11.5" font-weight="800" fill="var(--text-soft)" font-family="var(--mono)">LOW SPEED I/O SUBSYSTEM (vcml::generic::bus — APB Bridge)</text>
+
+            <g class="node-box" data-id="lsio-serial" data-tier="vcml">
+              <rect class="box-bg" x="750" y="716" width="314" height="60" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="760" y="735" font-size="11.5" font-weight="700" fill="var(--t-vcml)">11× UART • 4× SPI • 7× I2C • 2× SDIO</text>
+              <text x="760" y="751" font-size="10.2" fill="var(--text)" font-family="var(--mono)">vcml::serial::uart | spi::bus | i2c::bus</text>
+              <text x="760" y="766" font-size="9.8" fill="var(--text-soft)">Console Linux (UART0) + Virtual I2C/SPI Slaves</text>
+            </g>
+
+            <g class="node-box" data-id="lsio-can-gpio" data-tier="vcml">
+              <rect class="box-bg" x="1076" y="716" width="320" height="60" rx="6" fill="var(--t-vcml-bg)" stroke="var(--t-vcml)" stroke-width="1.4"/>
+              <text x="1086" y="735" font-size="11.5" font-weight="700" fill="var(--t-vcml)">5× CAN-FD • 132× GPIO</text>
+              <text x="1086" y="751" font-size="10.2" fill="var(--text)" font-family="var(--mono)">vcml::can::bus | vcml::gpio::mmgpio</text>
+              <text x="1086" y="766" font-size="9.8" fill="var(--text-soft)">Linux SocketCAN (vcan0) + GPIO Pin Multiplexer</text>
+            </g>
+
+            <g class="node-box" data-id="lsio-custom" data-tier="custom">
+              <rect class="box-bg" x="750" y="788" width="646" height="54" rx="6" fill="var(--t-custom-bg)" stroke="var(--t-custom)" stroke-width="1.4"/>
+              <text x="762" y="809" font-size="11.5" font-weight="700" fill="var(--t-custom)">6× I2S/PCM • 20× PWM • 2× IR-RX • eSPI</text>
+              <text x="762" y="827" font-size="10.3" fill="var(--text)" font-family="var(--mono)">Custom vcml::peripheral Models (PulseAudio/ALSA Stub, Duty-Cycle Regs, IR Frame Injector, eSPI Channel)</text>
+            </g>
+
+            <!-- ================= LAYER 6: HOST OS BACKENDS ================= -->
+            <rect x="32" y="886" width="1376" height="134" rx="9" fill="var(--t-host-bg)" stroke="var(--t-host-bd)" stroke-width="1.5"/>
+            <text x="48" y="908" font-size="12" font-weight="800" fill="var(--t-host)" font-family="var(--mono)">
+              LINUX HOST OS BACKENDS &amp; EXTERNAL I/O ADAPTERS (mwr / vcml::backends)
+            </text>
+
+            <g class="node-box" data-id="be-storage" data-tier="host">
+              <rect class="box-bg" x="48" y="922" width="212" height="82" rx="6" fill="var(--surface)" stroke="var(--t-host-bd)" stroke-width="1.3"/>
+              <text x="58" y="942" font-size="11.5" font-weight="700" fill="var(--text)">Storage Images</text>
+              <text x="58" y="959" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">emmc.img / ufs.img</text>
+              <text x="58" y="974" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">qspi_nor.bin</text>
+              <text x="58" y="990" font-size="9.8" fill="var(--accent)">Bootloader + Linux RootFS</text>
+            </g>
+
+            <g class="node-box" data-id="be-net" data-tier="host">
+              <rect class="box-bg" x="274" y="922" width="212" height="82" rx="6" fill="var(--surface)" stroke="var(--t-host-bd)" stroke-width="1.3"/>
+              <text x="284" y="942" font-size="11.5" font-weight="700" fill="var(--text)">Network &amp; CAN</text>
+              <text x="284" y="959" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">tap0 / slirp (GMAC)</text>
+              <text x="284" y="974" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">SocketCAN vcan0..4</text>
+              <text x="284" y="990" font-size="9.8" fill="var(--accent)">SSH / NFS / CAN-FD Test</text>
+            </g>
+
+            <g class="node-box" data-id="be-display" data-tier="host">
+              <rect class="box-bg" x="500" y="922" width="212" height="82" rx="6" fill="var(--surface)" stroke="var(--t-host-bd)" stroke-width="1.3"/>
+              <text x="510" y="942" font-size="11.5" font-weight="700" fill="var(--text)">Display &amp; Video</text>
+              <text x="510" y="959" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">VNC :5900 / SDL2 (DPU)</text>
+              <text x="510" y="974" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">FFmpeg / YUV (VPU/CSI)</text>
+              <text x="510" y="990" font-size="9.8" fill="var(--accent)">Dual Monitor + Camera Sim</text>
+            </g>
+
+            <g class="node-box" data-id="be-serial" data-tier="host">
+              <rect class="box-bg" x="726" y="922" width="212" height="82" rx="6" fill="var(--surface)" stroke="var(--t-host-bd)" stroke-width="1.3"/>
+              <text x="736" y="942" font-size="11.5" font-weight="700" fill="var(--text)">Serial &amp; Virtual Bus</text>
+              <text x="736" y="959" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">PTY / TCP :5000 (UART)</text>
+              <text x="736" y="974" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">Virtual IMU / PMIC Models</text>
+              <text x="736" y="990" font-size="9.8" fill="var(--accent)">Interactive Linux &amp; Zephyr</text>
+            </g>
+
+            <g class="node-box" data-id="be-debug" data-tier="host">
+              <rect class="box-bg" x="952" y="922" width="212" height="82" rx="6" fill="var(--surface)" stroke="var(--t-host-bd)" stroke-width="1.3"/>
+              <text x="962" y="942" font-size="11.5" font-weight="700" fill="var(--text)">Debug &amp; Telemetry</text>
+              <text x="962" y="959" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">riscv64-elf-gdb (:1234)</text>
+              <text x="962" y="974" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">VCML VSP / Trace Log</text>
+              <text x="962" y="990" font-size="9.8" fill="var(--accent)">Register &amp; Bus Inspection</text>
+            </g>
+
+            <g class="node-box" data-id="be-ucie" data-tier="host">
+              <rect class="box-bg" x="1178" y="922" width="214" height="82" rx="6" fill="var(--surface)" stroke="var(--t-host-bd)" stroke-width="1.3"/>
+              <text x="1188" y="942" font-size="11.5" font-weight="700" fill="var(--text)">UCIe Peer / External</text>
+              <text x="1188" y="959" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">Unix Socket (Die 1 VP)</text>
+              <text x="1188" y="974" font-size="10" fill="var(--text-soft)" font-family="var(--mono)">OpenSSL / GmSSL Lib</text>
+              <text x="1188" y="990" font-size="9.8" fill="var(--accent)">Multi-Chiplet &amp; Crypto</text>
+            </g>
+
+            <!-- ================= CONNECTIONS & SIGNAL PATHS ================= -->
+            <!-- QEMU to Bridge -->
+            <g class="conn-group" data-path="qemu">
+              <line x1="155" y1="222" x2="155" y2="246" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+              <line x1="381" y1="222" x2="381" y2="246" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+              <line x1="610" y1="222" x2="610" y2="246" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+              <line x1="841" y1="222" x2="841" y2="246" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+              <!-- Bridge to Fabrix -->
+              <line x1="480" y1="306" x2="480" y2="332" stroke="#047857" stroke-width="3" marker-end="url(#arr-green)" marker-start="url(#arr-green)"/>
+              <!-- RCPU to RCPU Bus to Fabrix -->
+              <line x1="1190" y1="222" x2="1190" y2="246" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arr-green)"/>
+              <line x1="1190" y1="306" x2="1190" y2="332" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arr-green)" marker-start="url(#arr-green)"/>
+            </g>
+
+            <!-- Standard MMIO Bus Taps from Main Fabrix -->
+            <g class="conn-group" data-path="bus">
+              <line x1="190" y1="380" x2="190" y2="408" stroke="#b45309" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+              <line x1="546" y1="380" x2="546" y2="408" stroke="#b45309" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+              <line x1="898" y1="380" x2="898" y2="408" stroke="#b45309" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+              <line x1="1240" y1="380" x2="1240" y2="408" stroke="#b45309" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+              <!-- Down to Row 5 (Connectivity & LSIO) through vertical channels -->
+              <path d="M 362 380 L 362 684" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+              <path d="M 1066 380 L 1066 684" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+            </g>
+
+            <!-- DMI FAST-PATH (Green dashed) -->
+            <g class="conn-group" data-path="dmi">
+              <path d="M 190 306 L 190 326 L 24 326 L 24 546 L 42 546" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arr-green)"/>
+              <rect x="40" y="313" width="136" height="17" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+              <text x="108" y="325" text-anchor="middle" font-size="9.5" font-weight="800" fill="#15803d" font-family="var(--mono)">DMI Direct RAM Path</text>
+            </g>
+
+            <!-- IRQ / CONTROL WIRES (Red dashed) -->
+            <g class="conn-group" data-path="irq">
+              <path d="M 462 438 L 462 394 L 974 394 L 974 278 L 966 278" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-red)"/>
+              <path d="M 974 278 L 982 278" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-red)"/>
+              <rect x="742" y="385" width="166" height="17" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+              <text x="825" y="397" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c" font-family="var(--mono)">AIA IRQ / MSI + Reset Wires</text>
+            </g>
+
+            <!-- DMA MASTER PATHS (Purple) -->
+            <g class="conn-group" data-path="dma">
+              <path d="M 630 438 L 630 383" fill="none" stroke="#9333ea" stroke-width="2.3" marker-end="url(#arr-purple)"/>
+              <path d="M 1160 438 L 1160 383" fill="none" stroke="#9333ea" stroke-width="2.3" marker-end="url(#arr-purple)"/>
+              <path d="M 730 684 L 730 383" fill="none" stroke="#9333ea" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-purple)"/>
+              <rect x="612" y="385" width="114" height="17" rx="4" fill="#f3e8ff" stroke="#9333ea" stroke-width="1"/>
+              <text x="669" y="397" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7e22ce" font-family="var(--mono)">DMA TLM Masters</text>
+            </g>
+
+            <!-- Subsystems to Host Backends -->
+            <g class="conn-group" data-path="host">
+              <line x1="154" y1="854" x2="154" y2="884" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arr-dark)"/>
+              <line x1="380" y1="854" x2="380" y2="884" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arr-dark)"/>
+              <line x1="606" y1="854" x2="606" y2="884" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arr-dark)"/>
+              <line x1="832" y1="854" x2="832" y2="884" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arr-dark)"/>
+              <line x1="1058" y1="854" x2="1058" y2="884" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arr-dark)"/>
+              <line x1="1284" y1="854" x2="1284" y2="884" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arr-dark)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE INSPECTOR -->
+      <aside class="inspector" id="inspectorPanel">
+        <div class="insp-header">
+          <span class="tier-badge qemu" id="inspBadge">QEMU CPU HOST</span>
+          <div class="insp-title" id="inspTitle">QEMU Main CPU Host (6-Core SMP)</div>
+          <div class="insp-sub" id="inspClass">qemu-system-riscv64 ↔ vcml::processor / remoteport_tlm</div>
+        </div>
+
+        <div class="insp-section">
+          <h4>Mô tả kiến trúc mô phỏng</h4>
+          <p id="inspDesc">
+            Chạy toàn bộ 6 nhân RISC-V 64-bit của cụm Computing Unit (2× X100 ở Cluster A/B và 4× A100 ở Cluster C/D) bằng QEMU TCG. Mọi truy cập MMIO đến ngoại vi được chuyển qua TLM-2.0 Bridge vào Main Fabrix Bus của VCML, trong khi truy cập RAM (LPDDR/SRAM) đi qua DMI để đạt tốc độ boot Linux gần native.
+          </p>
+        </div>
+
+        <div class="insp-section">
+          <h4>Thông số ánh xạ SystemC / VCML</h4>
+          <div class="kv-list" id="inspKV"></div>
+        </div>
+
+        <div class="insp-section">
+          <h4>Sockets &amp; Giao tiếp</h4>
+          <div class="tag-list" id="inspSockets"></div>
+        </div>
+
+        <div class="insp-section">
+          <h4>Gợi ý triển khai (C++ / Config)</h4>
+          <div class="mini-code" id="inspCode"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: QEMU <-> VCML BRIDGE & CO-SIMULATION -->
+  <section id="tab-integration" class="view-section">
+    <div class="card">
+      <h2>1. Hai phương án tích hợp QEMU làm CPU chính với SystemC / VCML</h2>
+      <p>Với SoC phức tạp như K3x (6 nhân ứng dụng + 1 nhân RT24 + hàng chục ngoại vi MMIO/DMA), có 2 kiến trúc ghép nối chuẩn công nghiệp giữa QEMU và VCML:</p>
+      <div class="two-col" style="margin-top:14px;">
+        <div class="kv-item" style="padding:14px;">
+          <h3 style="margin-top:0;">Phương án A: In-Process Embedded QEMU (OCX / <code>vcml::processor</code>)</h3>
+          <ul>
+            <li><strong>Cơ chế:</strong> Biên dịch QEMU thành thư viện chia sẻ (<code>libqemu-system-riscv64.so</code>) theo chuẩn Open CPU Interface (tương tự kiến trúc <em>AVP64</em> của MachineWare), bọc trực tiếp vào lớp kế thừa <code>vcml::processor</code> trong cùng 1 tiến trình SystemC.</li>
+            <li><strong>Ưu điểm vượt trội:</strong> Hỗ trợ <strong>TLM-2.0 DMI (Direct Memory Interface)</strong> thực thụ — QEMU TCG đọc/ghi thẳng vào con trỏ bộ nhớ host của <code>vcml::generic::memory</code> (LPDDR5/SRAM) mà không tốn chi phí IPC. Debug hợp nhất qua 1 cổng GDB/VSP.</li>
+            <li><strong>Phù hợp:</strong> Dự án cần hiệu năng mô phỏng cao (boot Ubuntu/Buildroot trong vài giây), chạy regression CI liên tục.</li>
+          </ul>
+        </div>
+        <div class="kv-item" style="padding:14px;">
+          <h3 style="margin-top:0;">Phương án B: Out-of-Process Co-Simulation (<code>libsystemctlm-soc</code> Remote-Port)</h3>
+          <ul>
+            <li><strong>Cơ chế:</strong> Chạy tiến trình <code>qemu-system-riscv64</code> độc lập (dùng nhánh QEMU có <code>remote-port</code> như AMD/Xilinx QEMU) kết nối qua UNIX Domain Socket tới module <code>remoteport_tlm</code> trong tiến trình SystemC/VCML.</li>
+            <li><strong>Ưu điểm vượt trội:</strong> Tách biệt hoàn toàn build system giữa QEMU và SystemC/VCML; dễ nâng cấp upstream QEMU; dễ chạy <strong>nhiều instance QEMU</strong> cùng lúc (1 instance cho 6 nhân X100/A100, 1 instance cho RT24 RCPU).</li>
+            <li><strong>Lưu ý hiệu năng:</strong> Dùng cờ <code>-object memory-backend-file,share=on</code> (Shared Memory `mmap`) để cả QEMU và SystemC cùng truy cập vùng RAM LPDDR mà không phải gửi từng packet đọc/ghi RAM qua socket.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Khuyến nghị cho K3x Series AI CPU:</strong> Dùng <strong>Shared Memory (DMI / mmap)</strong> cho vùng LPDDR5 (tối đa 32GB), Internal SRAM 512KB và 3MB TCM; chỉ định tuyến các giao dịch <strong>MMIO thanh ghi</strong> (<code>0x1000_0000 – 0x3FFF_FFFF</code>) và <strong>DMA Master</strong> qua TLM-2.0 <code>b_transport()</code>. Nhờ đó tốc độ chạy Linux tăng gấp 20–50× so với việc đưa toàn bộ lệnh fetch qua TLM.
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>2. Đồng bộ thời gian (Quantum Synchronization) &amp; Multi-CPU</h2>
+        <ul>
+          <li><strong>Loosely-Timed (LT) Quantum:</strong> Cấu hình <code>tlm_global_quantum::instance().set(sc_time(50, SC_US))</code> (hoặc điều chỉnh động 10–100 µs). QEMU chạy cục bộ bằng <code>icount</code> hoặc virtual clock đến khi hết quantum mới đồng bộ với SystemC kernel.</li>
+          <li><strong>Xử lý cụm AP (6 nhân) + RCPU (RT24):</strong>
+            <ul>
+              <li>Cụm AP chạy <strong>OpenSBI → U-Boot → Linux 6.x</strong> (Device Tree khai báo đủ AIA, UART, eMMC, GMAC, Mailbox, DPU).</li>
+              <li>Nhân <strong>RT24</strong> chạy <strong>ZephyrOS</strong> trên một tiến trình QEMU thứ 2 (hoặc ISS nhẹ bọc trong <code>vcml::processor</code>) nối chung vào <code>Main Fabrix Bus</code> và <code>RCPU Bus</code>.</li>
+              <li>Hai miền giao tiếp qua <strong>VCML Mailbox</strong> (phát sinh <code>irq_initiator_socket</code> chéo giữa AP AIA và RT24) và <strong>Hardware Spinlock</strong> (đồng bộ tài nguyên dùng chung).</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>3. Xử lý các khối đặc thù (Cache, AI, PHY, VPU/GPU)</h2>
+        <ul>
+          <li><strong>Cache &amp; Coherent Interconnect:</strong> QEMU TCG mô phỏng nhất quán bộ nhớ mức chức năng (functional coherency). Khi cần đánh giá miss-rate hoặc băng thông Coherent Bus (cycle-approximate), giữ nguyên toàn bộ ngoại vi VCML và thay CPU Host từ QEMU sang <strong>gem5</strong> qua cùng giao diện TLM-2.0 Bridge.</li>
+          <li><strong>Tập lệnh AI mở rộng (X100/A100):</strong> Thêm Custom RISC-V Opcode Decoder + Helper Function trong QEMU (<code>target/riscv/insn_trans/</code>) để phần mềm AI/ML (ONNX/TVM) chạy chính xác kết quả toán học.</li>
+          <li><strong>Khối PHY / PLL / XTALOSC:</strong> Viết bằng <code>vcml::peripheral</code> dạng <em>Register Stub</em> trả về cờ <code>LOCK=1 / READY=1 / CALIB_DONE=1</code> ngay khi driver ghi cấu hình.</li>
+          <li><strong>Ciphers (AES/RSA/ECC/SHA/SM2/SM3/SM4):</strong> Kết nối trực tiếp vào thư viện <code>OpenSSL 3.x</code> (hỗ trợ sẵn SM2/SM3/SM4) bên trong hàm callback ghi thanh ghi <code>START</code> của VCML peripheral.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MEMORY MAP & INTERRUPT ROUTING -->
+  <section id="tab-memmap" class="view-section">
+    <div class="card">
+      <h2>1. Đề xuất bản đồ bộ nhớ 64-bit (K3x SystemC / VCML Memory Map)</h2>
+      <p>Thiết kế chuẩn hóa theo quy ước RISC-V Linux Virtual Platform để dễ dàng tạo Device Tree (<code>k3x-vp.dts</code>) và cấu hình <code>vcml::generic::bus</code>:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Địa chỉ bắt đầu</th>
+            <th>Kích thước</th>
+            <th>Module / Phân hệ K3x</th>
+            <th>VCML / SystemC Implementation</th>
+            <th>DMI / Bus Path</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>0x0000_0000</code></td>
+            <td>128 KB</td>
+            <td>Boot ROM / Internal ROM</td>
+            <td><code>vcml::generic::memory</code> (readonly=true)</td>
+            <td>DMI (RO) — Reset Vector</td>
+          </tr>
+          <tr>
+            <td><code>0x0010_0000</code></td>
+            <td>512 KB</td>
+            <td>Internal SRAM</td>
+            <td><code>vcml::generic::memory</code></td>
+            <td>DMI (RW) — SPL / OpenSBI</td>
+          </tr>
+          <tr>
+            <td><code>0x0040_0000</code></td>
+            <td>3 MB</td>
+            <td>Cluster C (1.5MB) + D (1.5MB) TCM</td>
+            <td>2× <code>vcml::generic::memory</code></td>
+            <td>DMI (RW) — Low-latency Scratchpad</td>
+          </tr>
+          <tr>
+            <td><code>0x0C00_0000</code></td>
+            <td>64 MB</td>
+            <td>RISC-V AIA (APLIC + IMSIC)</td>
+            <td><code>vcml::riscv::aplic</code> + IMSIC (hoặc QEMU in-chip)</td>
+            <td>MMIO — Interrupt Controller</td>
+          </tr>
+          <tr>
+            <td><code>0x1000_0000</code></td>
+            <td>16 MB</td>
+            <td>System Control (PMU, Clk/Rst, RTC, WDOG, Efuse, T-Sensor, Mailbox, Spinlock, DMA)</td>
+            <td>Custom <code>vcml::peripheral</code> + <code>generic::clock/reset</code></td>
+            <td>MMIO + DMA TLM Initiator</td>
+          </tr>
+          <tr>
+            <td><code>0x1100_0000</code></td>
+            <td>4 MB</td>
+            <td>Ciphers &amp; Security (TRNG/AES/ECC/RSA/SHA/SM2-4)</td>
+            <td>Custom <code>vcml::peripheral</code> (OpenSSL 3 backend)</td>
+            <td>MMIO + DMA Scatter-Gather</td>
+          </tr>
+          <tr>
+            <td><code>0x1200_0000</code></td>
+            <td>16 MB</td>
+            <td>Low Speed I/O (11×UART, 4×SPI, 7×I2C, 5×CAN-FD, 132×GPIO, 20×PWM, 6×I2S, 2×SDIO, eSPI, 2×IR-RX)</td>
+            <td><code>vcml::generic::bus</code> (APB Bridge) + VCML Built-in/Custom</td>
+            <td>MMIO → Host Backends</td>
+          </tr>
+          <tr>
+            <td><code>0x1400_0000</code></td>
+            <td>16 MB</td>
+            <td>Connectivity (eMMC5.1, UFS2.2, QSPI, USB2.0, 3×GMAC TSN)</td>
+            <td><code>sdhci</code>, <code>eth</code>, <code>usb</code> + Custom UFS/QSPI</td>
+            <td>MMIO + DMA TLM Initiator</td>
+          </tr>
+          <tr>
+            <td><code>0x1600_0000</code></td>
+            <td>16 MB</td>
+            <td>Display &amp; Multimedia (DPU0/1, VPU, 4×MIPI-CSI, MIPI-DSI, eDP0/1, GPU Regs)</td>
+            <td>Custom DPU (VNC/SDL2) + FFmpeg VPU + VirtIO-GPU/Stub</td>
+            <td>MMIO + Framebuffer DMA</td>
+          </tr>
+          <tr>
+            <td><code>0x1800_0000</code></td>
+            <td>16 MB</td>
+            <td>RCPU Subsystem Window (RT24 SRAM, R_GMAC, R_CAN, R_UART, R_SPI...)</td>
+            <td><code>vcml::generic::bus</code> (RCPU Bridge)</td>
+            <td>Shared MMIO Window</td>
+          </tr>
+          <tr>
+            <td><code>0x1A00_0000</code></td>
+            <td>32 MB</td>
+            <td>High Speed I/O Ctrl + IOMMU + DDR/SerDes/USB3 PHY Stubs</td>
+            <td>Custom IOMMU + <code>vcml::pci::root</code> + xHCI + PHY Stubs</td>
+            <td>MMIO + IOMMU TLM Translator</td>
+          </tr>
+          <tr>
+            <td><code>0x2000_0000</code></td>
+            <td>256 MB</td>
+            <td>PCIe 3.0 ECAM Config Space</td>
+            <td><code>vcml::pci::root</code></td>
+            <td>MMIO Config</td>
+          </tr>
+          <tr>
+            <td><code>0x4000_0000</code></td>
+            <td>1 GB</td>
+            <td>PCIe 3.0 MMIO32 &amp; UCIe Chiplet Aperture</td>
+            <td><code>vcml::pci::root</code> + Custom UCIe Socket Bridge</td>
+            <td>MMIO / Remote TLM</td>
+          </tr>
+          <tr>
+            <td><code>0x8000_0000</code></td>
+            <td>2 GB – 32 GB</td>
+            <td>External LPDDR4x / LPDDR5 Main RAM</td>
+            <td><code>vcml::generic::memory</code> (Host `mmap` / DMI)</td>
+            <td>⚡ DMI Direct Pointer</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>2. Bảng định tuyến ngắt (RISC-V AIA — APLIC Wired &amp; IMSIC MSI)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>IRQ ID (APLIC)</th>
+            <th>Nguồn phát ngắt (VCML <code>irq_initiator_socket</code>)</th>
+            <th>Đích nhận (Target)</th>
+            <th>Ghi chú mô phỏng</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>1 – 11</code></td><td>Low Speed I/O: 11× UART (UART0 = Linux Console)</td><td>AP Cluster (APLIC → Hart 0..5)</td><td>Kết nối <code>vcml::serial::uart::irq</code></td></tr>
+          <tr><td><code>16 – 31</code></td><td>Low Speed I/O: 4× SPI, 7× I2C, 5× CAN-FD, GPIO Banks</td><td>AP Cluster</td><td>Ngắt mức (level-triggered)</td></tr>
+          <tr><td><code>32 – 39</code></td><td>Connectivity: eMMC5.1, UFS2.2, QSPI, USB2.0, 3× GMAC</td><td>AP Cluster</td><td>Kết hợp DMA completion IRQ</td></tr>
+          <tr><td><code>40 – 47</code></td><td>System Control: Mailbox (RT24→AP), DMA, WDOG, RTC, PMU, T-Sensor, Ciphers</td><td>AP Cluster</td><td>Mailbox dùng giao thức doorbell 2 chiều</td></tr>
+          <tr><td><code>48 – 55</code></td><td>Multimedia: DPU0/1 VSYNC, VPU DEC/ENC, MIPI-CSI A..D, GPU</td><td>AP Cluster</td><td>VSYNC phát đều theo <code>sc_event</code> 60Hz</td></tr>
+          <tr><td><code>MSI (IMSIC)</code></td><td>High Speed I/O: PCIe 3.0 (x8/x2/x1), USB 3.0, IOMMU, UCIe</td><td>AP IMSIC Interrupt Files</td><td>Ghi TLM vào địa chỉ IMSIC (<code>0x2400_0000</code>)</td></tr>
+          <tr><td><code>RCPU IRQ 0..31</code></td><td>Mailbox (AP→RT24), R_GMAC, 5× R_CAN-FD, R_UART, Wakeup-Trigger</td><td>RT24 Local CLIC / PLIC</td><td>Độc lập với miền Linux để đảm bảo real-time</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: SYSTEMC/VCML C++ SKELETON -->
+  <section id="tab-code" class="view-section">
+    <div class="card">
+      <h2>1. Top-Level SoC Skeleton (<code>k3x_soc.h</code> — SystemC + VCML)</h2>
+      <p>Khung mã C++ phân cấp đúng theo sơ đồ K3x, ánh xạ QEMU Host Bridge, Main Fabrix Bus, các phân hệ VCML Built-in và Custom Peripherals:</p>
+      <div class="code-block-wrap">
+        <button class="copy-btn" onclick="copyCode('codeTop')">Copy</button>
+        <pre class="code-full" id="codeTop">#pragma once
+#include &lt;systemc&gt;
+#include &lt;vcml.h&gt;
+
+// Giả định bọc QEMU qua OCX (vcml::processor) hoặc libsystemctlm-soc Remote-Port
+#include "qemu_riscv64_host.h"
+#include "k3x_peripherals.h" // Mailbox, PMU, Ciphers, DPU, IOMMU, UCIe, PHY Stubs
+
+class k3x_soc : public vcml::system {
+public:
+    // 1. Clocks &amp; Resets
+    vcml::generic::clock m_clk_24m;       // 24M XTALOSC Source
+    vcml::generic::clock m_clk_fabrix;    // Main Fabrix Bus Clock (1 GHz)
+    vcml::generic::reset m_rst;
+
+    // 2. CPU Hosts (QEMU)
+    qemu_riscv64_host    m_ap_clusters;   // 6x RV64 Cores: Cluster A/B (X100) + C/D (A100)
+    qemu_riscv_rt_host   m_rt24_cpu;      // RCPU Subsystem: RT24 Real-Time Core
+
+    // 3. Interconnect Buses (TLM-2.0 LT + DMI)
+    vcml::generic::bus   m_fabrix;        // Main Fabrix Bus
+    vcml::generic::bus   m_rcpu_bus;      // RCPU Local Bus
+    vcml::generic::bus   m_lsio_bus;      // Low Speed I/O APB Bridge
+
+    // 4. Memories (DMI Enabled)
+    vcml::generic::memory m_boot_rom;     // 128 KB ROM
+    vcml::generic::memory m_int_sram;     // 512 KB SRAM
+    vcml::generic::memory m_tcm_cd;       // 3 MB (Cluster C + D TCM)
+    vcml::generic::memory m_lpddr;        // Up to 32 GB LPDDR4x/5
+
+    // 5. System Control &amp; Security
+    vcml::riscv::aplic   m_aia_aplic;     // RISC-V AIA Interrupt Controller
+    k3x_mailbox          m_mailbox;       // AP &lt;-&gt; RT24 IPC Doorbell
+    k3x_spinlock         m_spinlock;      // Hardware Spinlock
+    k3x_dma              m_dma;           // System DMA (TLM Initiator + Target)
+    k3x_pmu              m_pmu;           // Main PMU + PLL/XTAL Stubs
+    k3x_ciphers          m_ciphers;       // AES/ECC/RSA/SHA/SM2/SM3/SM4 (OpenSSL3)
+    vcml::timers::rtc1742 m_rtc;          // RTC Timer
+
+    // 6. Multimedia &amp; High Speed I/O
+    k3x_dpu              m_dpu0, m_dpu1;  // Framebuffer -&gt; vcml::ui::display (VNC/SDL2)
+    k3x_vpu_stub         m_vpu;           // H.264/H.265 + MIPI-CSI Stub/FFmpeg
+    k3x_gpu_stub         m_gpu;           // OpenCL/Vulkan Reg Stub (or VirtIO-GPU)
+    k3x_iommu            m_iommu;         // IOVA -&gt; PA TLM Translator
+    vcml::pci::root      m_pcie;          // PCIe 3.0 Root Complex
+    k3x_ucie_bridge      m_ucie;          // UCIe 64GB/s Chiplet Socket Bridge
+    k3x_phy_stubs        m_phy_stubs;     // DDR / SerDes / USB3 / MIPI PHY Stubs
+
+    // 7. Connectivity &amp; Low Speed I/O (Ví dụ đại diện, mở rộng đủ số kênh qua sc_vector)
+    vcml::sd::sdhci      m_emmc;
+    vcml::sd::sdcard     m_emmc_card;
+    k3x_ufs_ctrl         m_ufs;
+    vcml::serial::ns16550 m_uart0;        // Linux Console UART0 (mở rộng 11x qua sc_vector)
+    vcml::eth::lan9118   m_gmac0;         // Mở rộng 3x GMAC + TSN wrapper
+    vcml::gpio::mmgpio   m_gpio;          // 132x GPIO
+    vcml::can::bus       m_can_bus;       // 5x CAN-FD
+
+    k3x_soc(const sc_core::sc_module_name&amp; nm)
+        : vcml::system(nm),
+          m_clk_24m("clk_24m", 24 * vcml::MHz),
+          m_clk_fabrix("clk_fabrix", 1 * vcml::GHz),
+          m_rst("rst"),
+          m_ap_clusters("ap_clusters", 6),
+          m_rt24_cpu("rt24_cpu"),
+          m_fabrix("main_fabrix"),
+          m_rcpu_bus("rcpu_bus"),
+          m_lsio_bus("lsio_bus"),
+          m_boot_rom("boot_rom", 128 * vcml::KiB),
+          m_int_sram("int_sram", 512 * vcml::KiB),
+          m_tcm_cd("tcm_cd", 3 * vcml::MiB),
+          m_lpddr("lpddr", 4 * vcml::GiB), // Cấu hình động lên 32GiB qua .cfg
+          m_aia_aplic("aia_aplic"),
+          m_mailbox("mailbox"),
+          m_spinlock("spinlock"),
+          m_dma("dma"),
+          m_pmu("pmu"),
+          m_ciphers("ciphers"),
+          m_rtc("rtc"),
+          m_dpu0("dpu0"), m_dpu1("dpu1"),
+          m_vpu("vpu"), m_gpu("gpu"),
+          m_iommu("iommu"),
+          m_pcie("pcie"),
+          m_ucie("ucie"),
+          m_phy_stubs("phy_stubs"),
+          m_emmc("emmc"), m_emmc_card("emmc_card"),
+          m_ufs("ufs"),
+          m_uart0("uart0"),
+          m_gmac0("gmac0"),
+          m_gpio("gpio"),
+          m_can_bus("can_bus") {
+
+        // --- Bind Clocks &amp; Resets ---
+        clk_bind(m_clk_fabrix, "clk", m_fabrix, "clk");
+        clk_bind(m_clk_fabrix, "clk", m_ap_clusters, "clk");
+        clk_bind(m_clk_24m,    "clk", m_uart0, "clk");
+        rst_bind(m_rst, "rst", m_fabrix, "rst");
+        rst_bind(m_rst, "rst", m_ap_clusters, "rst");
+
+        // --- Bind Initiators (Masters) to Main Fabrix ---
+        m_fabrix.bind(m_ap_clusters.data);     // QEMU Main 6-Core MMIO + DMI
+        m_fabrix.bind(m_dma.dma_out);          // System DMA Master
+        m_fabrix.bind(m_iommu.out);            // High Speed I/O via IOMMU
+        m_fabrix.bind(m_dpu0.dma_out);         // DPU0 Framebuffer Reader
+        m_fabrix.bind(m_rcpu_bus.out);         // RT24 Access to Main Fabrix
+
+        // --- Bind Targets (Slaves) with Address Map ---
+        m_boot_rom.read_only = true;
+        m_fabrix.bind(m_boot_rom.in, 0x00000000, 0x0001ffff);
+        m_fabrix.bind(m_int_sram.in, 0x00100000, 0x0017ffff);
+        m_fabrix.bind(m_tcm_cd.in,   0x00400000, 0x006fffff);
+        m_fabrix.bind(m_aia_aplic.in,0x0c000000, 0x0c007fff);
+        m_fabrix.bind(m_pmu.in,      0x10000000, 0x10000fff);
+        m_fabrix.bind(m_mailbox.in,  0x10010000, 0x10010fff);
+        m_fabrix.bind(m_spinlock.in, 0x10020000, 0x10020fff);
+        m_fabrix.bind(m_dma.in,      0x10030000, 0x10030fff);
+        m_fabrix.bind(m_ciphers.in,  0x11000000, 0x1100ffff);
+        m_fabrix.bind(m_lsio_bus.in, 0x12000000, 0x12ffffff);
+        m_fabrix.bind(m_emmc.in,     0x14000000, 0x14000fff);
+        m_fabrix.bind(m_ufs.in,      0x14010000, 0x14010fff);
+        m_fabrix.bind(m_gmac0.in,    0x14020000, 0x14020fff);
+        m_fabrix.bind(m_dpu0.in,     0x16000000, 0x16000fff);
+        m_fabrix.bind(m_vpu.in,      0x16010000, 0x16010fff);
+        m_fabrix.bind(m_gpu.in,      0x16020000, 0x1602ffff);
+        m_fabrix.bind(m_iommu.in,    0x1a000000, 0x1a00ffff);
+        m_fabrix.bind(m_phy_stubs.in,0x1a100000, 0x1a1fffff);
+        m_fabrix.bind(m_pcie.cfg,    0x20000000, 0x2fffffff);
+        m_fabrix.bind(m_ucie.in,     0x40000000, 0x4fffffff);
+        m_fabrix.bind(m_lpddr.in,    0x80000000, 0x17fffffff); // 4GB Window
+
+        // --- Low Speed I/O Sub-bus ---
+        m_lsio_bus.bind(m_uart0.in,  0x00000000, 0x00000fff);
+        m_lsio_bus.bind(m_gpio.in,   0x00050000, 0x00050fff);
+
+        // --- Storage &amp; Interrupts ---
+        m_emmc.sd_out.bind(m_emmc_card.sd_in);
+        m_uart0.irq.bind(m_aia_aplic.irq_in[1]);
+        m_emmc.irq.bind(m_aia_aplic.irq_in[32]);
+        m_mailbox.irq_ap.bind(m_aia_aplic.irq_in[40]);
+        m_mailbox.irq_rt.bind(m_rt24_cpu.irq[0]);
+        m_aia_aplic.irq_out[0].bind(m_ap_clusters.irq[0]);
+    }
+};</pre>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>2. Ví dụ Custom Peripheral (<code>k3x_mailbox.h</code>)</h2>
+        <div class="code-block-wrap">
+          <button class="copy-btn" onclick="copyCode('codeMbox')">Copy</button>
+          <pre class="code-full" id="codeMbox">class k3x_mailbox : public vcml::peripheral {
+public:
+    vcml::reg&lt;vcml::u32&gt; msg_ap2rt;   // 0x00
+    vcml::reg&lt;vcml::u32&gt; msg_rt2ap;   // 0x04
+    vcml::reg&lt;vcml::u32&gt; doorbell;    // 0x08
+    vcml::reg&lt;vcml::u32&gt; irq_status;  // 0x0C
+
+    vcml::tlm_target_socket in;
+    vcml::irq_initiator_socket irq_ap;
+    vcml::irq_initiator_socket irq_rt;
+
+    k3x_mailbox(const sc_core::sc_module_name&amp; nm)
+        : vcml::peripheral(nm),
+          msg_ap2rt("msg_ap2rt", 0x00, 0),
+          msg_rt2ap("msg_rt2ap", 0x04, 0),
+          doorbell("doorbell",   0x08, 0),
+          irq_status("irq_stat", 0x0C, 0),
+          in("in"), irq_ap("irq_ap"), irq_rt("irq_rt") {
+
+        doorbell.on_write([this](vcml::u32 val) {
+            if (val &amp; 0x1) { irq_status |= 0x1; irq_rt.raise(); }
+            if (val &amp; 0x2) { irq_status |= 0x2; irq_ap.raise(); }
+        });
+        irq_status.on_write([this](vcml::u32 val) {
+            irq_status &amp;= ~val; // W1C
+            if (!(irq_status &amp; 0x1)) irq_rt.lower();
+            if (!(irq_status &amp; 0x2)) irq_ap.lower();
+        });
+    }
+};</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. File cấu hình VCML (<code>k3x_vp.cfg</code>)</h2>
+        <div class="code-block-wrap">
+          <button class="copy-btn" onclick="copyCode('codeCfg')">Copy</button>
+          <pre class="code-full" id="codeCfg"># K3x Virtual Platform Runtime Configuration
+system.quantum = 50 us
+system.session = 5555          # VCML VSP Debug Port
+
+# CPU &amp; Firmware Images
+k3x.boot_rom.images = fw/bootrom.bin@0x0
+k3x.lpddr.size      = 4 GiB
+k3x.lpddr.images    = fw/fw_jump.bin@0x0 \
+                      fw/Image@0x200000 \
+                      fw/k3x-vp.dtb@0x07e00000
+
+# Storage &amp; Connectivity Backends
+k3x.emmc_card.image = disks/k3x_linux_rootfs.img
+k3x.gmac0.backends  = tap:tap0
+k3x.uart0.backends  = term tcp:5000
+
+# Display &amp; Debug
+k3x.dpu0.displays   = vnc:5900
+k3x.ap_clusters.gdb_port = 1234
+k3x.rt24_cpu.gdb_port    = 1235
+k3x.rt24_cpu.elf         = fw/zephyr_rt24.elf</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const NODE_DATA = {
+  "qemu-main": {
+    tier: "qemu", badge: "QEMU CPU HOST",
+    title: "QEMU Main CPU Host (Computing Unit — 6 Cores SMP)",
+    cls: "qemu-system-riscv64 ↔ vcml::processor / remoteport_tlm",
+    desc: "Toàn bộ Computing Unit gồm 2 nhân lớn X100 (Cluster A, B) và 4 nhân hiệu quả A100 (Cluster C, D) được mô phỏng bằng QEMU TCG đa nhân (MTTCG). Đây là CPU chính chạy OpenSBI, U-Boot và Linux SMP.",
+    kv: [
+      { k: "ISA & Extensions", v: "RV64GCVBH (X100) / RV64GCVB (A100) + Custom AI Opcode" },
+      { k: "Abstraction Level", v: "Instruction-Accurate (QEMU TCG) + TLM-2.0 LT" },
+      { k: "Memory Fast-Path", v: "DMI / Shared mmap tới LPDDR5 & SRAM" }
+    ],
+    sockets: ["tlm_initiator_socket<64>", "irq_target_socket[6]", "clk_target_socket", "rst_target_socket", "GDB :1234"],
+    code: "// Chạy QEMU kết nối VCML (Option B - Remote-Port)\nqemu-system-riscv64 -machine k3x-tlm -smp 6 \\\n  -icount shift=auto -sync-quantum 50000 \\\n  -chardev socket,id=rp,path=/tmp/k3x.sock"
+  },
+  "cluster-a": {
+    tier: "qemu", badge: "QEMU CPU HOST",
+    title: "Cluster A — X100 Core0 (Big Core + AI)",
+    cls: "QEMU RISC-V Hart 0 (RV64GCVBH)",
+    desc: "Nhân hiệu năng cao hỗ trợ Hypervisor (H), Vector (V), FPU và tập lệnh AI. Cache L1 (64K I/D) và 4MB L2 hoạt động ở mức chức năng trong QEMU; muốn mô phỏng miss-rate thì chuyển sang gem5 cùng ngoại vi VCML.",
+    kv: [
+      { k: "Hart ID", v: "hartid = 0" },
+      { k: "AI Accelerator Unit", v: "Bổ sung Custom Instruction Helper trong target/riscv/" },
+      { k: "Cache Model", v: "Functional (No cycle-accurate latency in LT mode)" }
+    ],
+    sockets: ["QEMU TCG Thread 0", "AIA IMSIC File 0", "CLINT Timer"],
+    code: "// QEMU custom RISC-V AI instruction trans\nstatic bool trans_k3x_vmatmul(DisasContext *ctx, arg_k3x *a) {\n  gen_helper_k3x_vmatmul(cpu_env, ...);\n  return true;\n}"
+  },
+  "cluster-b": {
+    tier: "qemu", badge: "QEMU CPU HOST",
+    title: "Cluster B — X100 Core0 (Big Core + AI)",
+    cls: "QEMU RISC-V Hart 1 (RV64GCVBH)",
+    desc: "Cụm nhân lớn thứ hai đối xứng với Cluster A, đồng bộ bộ nhớ SMP qua Coherent Interconnect Bus (được trừu tượng hóa thành shared host memory trong QEMU MTTCG).",
+    kv: [
+      { k: "Hart ID", v: "hartid = 1" },
+      { k: "Coherency", v: "Atomic operations qua QEMU TCG atomic helpers" },
+      { k: "L2 Cache", v: "4 MB (Functional)" }
+    ],
+    sockets: ["QEMU TCG Thread 1", "AIA IMSIC File 1"],
+    code: "// Device Tree CPU node\ncpu@1 { device_type = \"cpu\"; riscv,isa = \"rv64imafdc_v_h\"; };"
+  },
+  "cluster-c": {
+    tier: "qemu", badge: "QEMU CPU HOST",
+    title: "Cluster C — A100 Core0 & Core1 + 1.5MB TCM",
+    cls: "QEMU RISC-V Hart 2, 3 (RV64GCVB) + vcml::generic::memory",
+    desc: "Gồm 2 nhân A100 (RV64GCVB + Vector + AI). Riêng vùng 1.5MB TCM được ánh xạ tường minh sang một module vcml::generic::memory (DMI) để firmware có thể nạp mã/dữ liệu AI trực tiếp vào địa chỉ vật lý TCM.",
+    kv: [
+      { k: "Hart IDs", v: "hartid = 2, 3" },
+      { k: "TCM Mapping", v: "0x0040_0000 (1.5 MB) → vcml::generic::memory" },
+      { k: "L1 / L2 Cache", v: "32K I/D, 1MB L2 (Functional)" }
+    ],
+    sockets: ["QEMU TCG Thread 2,3", "TCM DMI Region"],
+    code: "m_fabrix.bind(m_tcm_c.in, 0x00400000, 0x0057ffff);"
+  },
+  "cluster-d": {
+    tier: "qemu", badge: "QEMU CPU HOST",
+    title: "Cluster D — A100 Core0 & Core1 + 1.5MB TCM",
+    cls: "QEMU RISC-V Hart 4, 5 (RV64GCVB) + vcml::generic::memory",
+    desc: "Cụm 2 nhân A100 thứ hai cùng 1.5MB TCM. Phù hợp gán tác vụ nền Linux hoặc inference AI song song.",
+    kv: [
+      { k: "Hart IDs", v: "hartid = 4, 5" },
+      { k: "TCM Mapping", v: "0x0058_0000 (1.5 MB) → vcml::generic::memory" },
+      { k: "L1 / L2 Cache", v: "32K I/D, 1MB L2 (Functional)" }
+    ],
+    sockets: ["QEMU TCG Thread 4,5", "TCM DMI Region"],
+    code: "m_fabrix.bind(m_tcm_d.in, 0x00580000, 0x006fffff);"
+  },
+  "rcpu-sub": {
+    tier: "vcml", badge: "VCML COMPONENT",
+    title: "RCPU Subsystem (Miền thời gian thực Always-On)",
+    cls: "k3x_rcpu_subsystem : vcml::component",
+    desc: "Đóng gói toàn bộ miền thời gian thực thành một vcml::component độc lập có clock/power domain riêng (Always-On), kết nối với Main Fabrix Bus qua cầu nối và giao tiếp với cụm AP qua Mailbox.",
+    kv: [
+      { k: "OS mục tiêu", v: "ZephyrOS / FreeRTOS" },
+      { k: "External Pins", v: "CAN-FD, PMIC, SPI IMU, Ext-Codec, Wakeup-Trigger" },
+      { k: "Base Window", v: "0x1800_0000 (16 MB)" }
+    ],
+    sockets: ["tlm_initiator_socket (to Fabrix)", "tlm_target_socket (from Fabrix)", "irq_initiator_socket"],
+    code: "class k3x_rcpu_sub : public vcml::component {\n  qemu_riscv_rt_host rt24;\n  vcml::generic::bus local_bus;\n};"
+  },
+  "rt24-cpu": {
+    tier: "qemu", badge: "QEMU / ISS CPU",
+    title: "RT24 RISC-V Real-Time CPU",
+    cls: "QEMU RV32/64 Instance #2 hoặc vcml::processor (Spike/SIM-V)",
+    desc: "Nhân điều khiển thời gian thực chuyên quản lý an toàn, đánh thức hệ thống (Wakeup-Trigger), đọc cảm biến IMU và điều khiển PMIC. Chạy song song với 6 nhân AP trong cùng chu kỳ quantum SystemC.",
+    kv: [
+      { k: "Debug Port", v: "GDB :1235 (tách biệt với AP :1234)" },
+      { k: "IPC với AP", v: "Mailbox Doorbell + Hardware Spinlock" }
+    ],
+    sockets: ["tlm_initiator_socket", "irq_target_socket[32]"],
+    code: "k3x.rt24_cpu.elf = \"fw/zephyr_rt24.elf\";\nk3x.rt24_cpu.gdb_port = 1235;"
+  },
+  "rcpu-periph": {
+    tier: "vcml", badge: "VCML BUILT-IN + CUSTOM",
+    title: "RCPU Local Peripherals",
+    cls: "vcml::eth, can::bus, spi::bus, i2c::bus, gpio::mmgpio, serial::uart",
+    desc: "Gồm R_GMAC, 5×R_CAN-FD, 2×R_SPI (nối Virtual SPI IMU), R_eSPI, 2×R_I2S (Ext-Codec), 2×R_I2C (nối Virtual PMIC), 10×R_PWM, 36×R_GPIO và 6×R_UART. Đa phần dùng trực tiếp VCML Built-in, chỉ viết custom cho R_eSPI/R_I2S/R_PWM.",
+    kv: [
+      { k: "Virtual Devices", v: "Gắn mô hình VCML giả lập PMIC (I2C) và IMU (SPI)" },
+      { k: "CAN-FD Backend", v: "Nối thẳng ra Linux SocketCAN vcan" }
+    ],
+    sockets: ["spi_initiator_socket", "i2c_initiator_socket", "can_initiator_socket", "serial_initiator_socket"],
+    code: "r_i2c0.i2c_out.bind(virtual_pmic.i2c_in);\nr_spi0.spi_out.bind(virtual_imu.spi_in);"
+  },
+  "qemu-bridge": {
+    tier: "vcml", badge: "TLM-2.0 BRIDGE",
+    title: "QEMU ↔ SystemC / VCML TLM-2.0 Bridge",
+    cls: "OCX vcml::processor (In-Process) / remoteport_tlm (Out-of-Process)",
+    desc: "Lớp chuyển đổi giao dịch đọc/ghi từ CPU QEMU sang chuẩn TLM-2.0 Generic Payload của SystemC. Đồng thời quản lý DMI cache, chuyển đổi tín hiệu IRQ/Reset từ AIA về QEMU và đồng bộ Quantum thời gian.",
+    kv: [
+      { k: "Fast-Path", v: "DMI (Direct Memory Interface) cho RAM & ROM" },
+      { k: "Slow-Path", v: "TLM-2.0 b_transport() cho mọi thanh ghi MMIO" },
+      { k: "Sync", v: "tlm_utils::tlm_quantumkeeper (10–100 µs)" }
+    ],
+    sockets: ["tlm_initiator_socket<64>", "irq_target_socket", "clk/rst_target_socket"],
+    code: "// Trong b_transport / DMI callback\nif (dmi_allowed && addr >= 0x80000000) {\n  // QEMU truy cập trực tiếp host_ptr của vcml::memory\n}"
+  },
+  "rcpu-bus": {
+    tier: "vcml", badge: "VCML BUILT-IN",
+    title: "RCPU Local Bus & Power Domain Bridge",
+    cls: "vcml::generic::bus",
+    desc: "Kết nối RT24 với các ngoại vi cục bộ của miền Always-On và mở cửa sổ giao tiếp xuống Main Fabrix Bus khi miền AP đang bật nguồn.",
+    kv: [
+      { k: "Power Gating", v: "PMU có thể ngắt nguồn AP mà RCPU Bus vẫn hoạt động" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket"],
+    code: "m_rcpu_bus.bind(m_rt24_cpu.data);\nm_rcpu_bus.bind(m_fabrix.in, 0x0, 0xFFFFFFFF);"
+  },
+  "main-fabrix": {
+    tier: "bus", badge: "VCML INTERCONNECT",
+    title: "Main Fabrix Bus (Trung tâm định tuyến TLM-2.0)",
+    cls: "vcml::generic::bus",
+    desc: "Bộ giải mã địa chỉ 64-bit và định tuyến giao dịch TLM-2.0 giữa tất cả Initiator (QEMU AP, RT24, DMA, IOMMU, DPU, GMAC, eMMC) và tất cả Target (RAM, ROM, ngoại vi). Hỗ trợ truyền suốt DMI và transport_dbg cho GDB.",
+    kv: [
+      { k: "Address Width", v: "64-bit (0x0000_0000 đến 0x1_7FFF_FFFF+)" },
+      { k: "DMI Forwarding", v: "Tự động điều chỉnh offset DMI cho các thiết bị con" }
+    ],
+    sockets: ["Multiple tlm_target_socket", "Multiple tlm_initiator_socket"],
+    code: "vcml::generic::bus m_fabrix(\"main_fabrix\");\nm_fabrix.bind(m_lpddr.in, 0x80000000, 0x17fffffff);"
+  },
+  "int-mem": {
+    tier: "vcml", badge: "VCML BUILT-IN",
+    title: "Internal Memory (ROM 128KB + SRAM 512KB + TCM)",
+    cls: "vcml::generic::memory",
+    desc: "Mô phỏng ROM khởi động cấp 0 (chỉ đọc) và SRAM nội tốc độ cao dùng cho Bootloader SPL/OpenSBI. Tự động cung cấp con trỏ DMI cho QEMU.",
+    kv: [
+      { k: "ROM 128KB", v: "0x0000_0000 – 0x0001_FFFF (read_only = true)" },
+      { k: "SRAM 512KB", v: "0x0010_0000 – 0x0017_FFFF (RW + DMI)" }
+    ],
+    sockets: ["tlm_target_socket", "DMI"],
+    code: "m_boot_rom.read_only = true;\nm_boot_rom.images = \"fw/bootrom.bin@0x0\";"
+  },
+  "ext-ddr": {
+    tier: "vcml", badge: "VCML BUILT-IN + STUB",
+    title: "External Memory Interface (2× DDR Ctrl + PHY)",
+    cls: "vcml::generic::memory + k3x_ddr_phy_stub",
+    desc: "Dung lượng LPDDR4x/5 tối đa 32GB được cấp phát trên RAM máy chủ qua vcml::generic::memory (hỗ trợ DMI zero-overhead). Hai khối DDR Controller và DDR PHY chỉ cần tạo thanh ghi stub để bootloader hoàn tất chuỗi DDR training.",
+    kv: [
+      { k: "Memory Window", v: "0x8000_0000 (mặc định 4GB, mở rộng 32GB)" },
+      { k: "PHY Stub", v: "Trả về INIT_DONE=1, CALIB_PASS=1 ngay lập tức" }
+    ],
+    sockets: ["tlm_target_socket (DMI)", "MMIO Reg Target (PHY Stub)"],
+    code: "vcml::generic::memory m_lpddr(\"lpddr\", 4 * vcml::GiB);\n// DMI giúp QEMU đọc ghi trực tiếp vào mảng byte host"
+  },
+  "chiplet-ucie": {
+    tier: "custom", badge: "CUSTOM VCML PERIPHERAL",
+    title: "Chiplet — UCIe 64GB/s Interconnect",
+    cls: "k3x_ucie_bridge : vcml::peripheral",
+    desc: "Mô phỏng liên kết Die-to-Die UCIe bằng cách ánh xạ một dải địa chỉ (aperture) qua cầu nối TLM-over-Socket tới một tiến trình VCML thứ hai (Die 1). Ở cấu hình single-die có thể chuyển sang loopback hoặc stub.",
+    kv: [
+      { k: "Aperture", v: "0x4000_0000 (tùy cấu hình mapping)" },
+      { k: "Transport", v: "Unix Domain Socket / TCP (TLM Serialize)" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket", "Host Unix Socket"],
+    code: "// Forward TLM transaction sang Die 1\nvoid b_transport(tlm_generic_payload& tx, sc_time& t) {\n  send_to_peer_die_socket(tx);\n  t += sc_time(40, SC_NS); // Ước lượng độ trễ UCIe\n}"
+  },
+  "aia-irq": {
+    tier: "vcml", badge: "VCML BUILT-IN (RISC-V)",
+    title: "RISC-V AIA (APLIC + IMSIC)",
+    cls: "vcml::riscv::aplic + imsic (hoặc QEMU AIA)",
+    desc: "Kiến trúc ngắt tiên tiến của RISC-V: APLIC gom ngắt dây (wired IRQ) từ các ngoại vi chậm/nội bộ, còn IMSIC nhận ngắt MSI trực tiếp từ PCIe 3.0, USB 3.0 và IOMMU để chuyển vào từng Hart.",
+    kv: [
+      { k: "Base Address", v: "0x0C00_0000 (APLIC), 0x2400_0000 (IMSIC)" },
+      { k: "Linux Driver", v: "Tương thích sẵn driver riscv-aplic & riscv-imsic" }
+    ],
+    sockets: ["irq_target_socket[N]", "irq_initiator_socket[6]", "tlm_target_socket"],
+    code: "m_uart0.irq.bind(m_aia_aplic.irq_in[1]);\nm_aia_aplic.irq_out[0].bind(m_ap_clusters.irq[0]);"
+  },
+  "ipc-dma": {
+    tier: "custom", badge: "CUSTOM VCML PERIPHERAL",
+    title: "Mailbox, Hardware Spinlock & System DMA",
+    cls: "k3x_mailbox, k3x_spinlock, k3x_dma : vcml::peripheral",
+    desc: "Mailbox đảm nhiệm truyền thông điệp & ngắt doorbell giữa Linux (AP) và Zephyr (RT24). Spinlock cấp khóa nguyên tử phần cứng. System DMA có thêm tlm_initiator_socket để tự đọc/ghi RAM không qua CPU.",
+    kv: [
+      { k: "Base Address", v: "0x1001_0000 (Mailbox), 0x1002_0000 (Spinlock), 0x1003_0000 (DMA)" },
+      { k: "DMA Transfer", v: "Dùng dma_out.read()/write() + sc_thread bất đồng bộ" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (DMA)", "irq_initiator_socket"],
+    code: "dma_out.read(src_addr, buf, len);\ndma_out.write(dst_addr, buf, len);\nirq.raise();"
+  },
+  "pmu-clk": {
+    tier: "custom", badge: "CUSTOM + VCML BUILT-IN",
+    title: "Management Unit (PMU, Clock/Reset, RTC, WDOG, T-Sensor)",
+    cls: "k3x_pmu + vcml::generic::clock / reset / rtc",
+    desc: "Quản lý trạng thái nguồn từng cluster/phân hệ, điều chỉnh tần số qua vcml::clk_initiator_socket và phát xung reset qua vcml::rst_initiator_socket. PLLs & 24M XTALOSC làm thanh ghi stub báo khóa tần số.",
+    kv: [
+      { k: "Base Address", v: "0x1000_0000" },
+      { k: "T-Sensor", v: "Cho phép inject nhiệt độ giả lập qua VCML VSP để test thermal throttling" }
+    ],
+    sockets: ["clk_initiator_socket", "rst_initiator_socket", "irq_initiator_socket"],
+    code: "// Thay đổi tần số clock động khi driver ghi thanh ghi PLL\npll_div.on_write([this](u32 v) { clk_out.set_hz(24*MHz * v); });"
+  },
+  "sec-ciphers": {
+    tier: "custom", badge: "CUSTOM VCML PERIPHERAL",
+    title: "Security, Efuse & Ciphers Engine",
+    cls: "k3x_ciphers : vcml::peripheral (OpenSSL 3 / GmSSL Backend)",
+    desc: "Mô phỏng chính xác bit-level toàn bộ thuật toán mật mã TRNG, AES, ECC, RSA, SHA và bộ mật mã SM2/SM3/SM4 bằng cách gọi trực tiếp OpenSSL 3.x EVP API khi driver kích hoạt lệnh mã hóa. Efuse đọc/ghi từ file JSON/bin.",
+    kv: [
+      { k: "Base Address", v: "0x1100_0000 (4 MB)" },
+      { k: "Crypto Lib", v: "libcrypto (OpenSSL 3 hỗ trợ sẵn SM2/SM3/SM4)" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (DMA)", "irq_initiator_socket"],
+    code: "EVP_EncryptInit_ex(ctx, EVP_sm4_cbc(), NULL, key, iv);\n// Ghi kết quả ngược vào RAM qua DMA và kích IRQ"
+  },
+  "debug-unit": {
+    tier: "vcml", badge: "VCML BUILT-IN",
+    title: "Debug Subsystem (GDB Server + VSP)",
+    cls: "vcml::debugging::gdbserver & vspserver",
+    desc: "Cung cấp sẵn giao diện debug đa nhân cho riscv64-elf-gdb và VCML Session Protocol (VSP) để đọc/ghi thanh ghi ngoại vi, đặt breakpoint bus, và điều khiển tạm dừng/chạy tiếp mô phỏng thời gian thực.",
+    kv: [
+      { k: "VSP Port", v: "TCP :5555 (dùng tool viper hoặc Python VSP client)" },
+      { k: "GDB Ports", v: "AP :1234, RT24 :1235" }
+    ],
+    sockets: ["TCP :5555", "TCP :1234 / :1235"],
+    code: "riscv64-unknown-elf-gdb vmlinux -ex \"target remote :1234\""
+  },
+  "gpu-block": {
+    tier: "stub", badge: "STUB / HOST OFFLOAD",
+    title: "Graphics Processing Unit (OpenCL / OpenGLES / Vulkan)",
+    cls: "VirtIO-GPU (Virgl) hoặc k3x_gpu_stub : vcml::peripheral",
+    desc: "Không tự lập trình shader GPU trong SystemC. Nếu chỉ cần kiểm thử Linux driver & job scheduling → dùng Register Stub + Job IRQ. Nếu cần render đồ họa thực tế → gắn VirtIO-GPU chuyển tiếp lệnh OpenGL/Vulkan xuống GPU host (RTX 3060).",
+    kv: [
+      { k: "Base Address", v: "0x1602_0000" },
+      { k: "Host Offload", v: "VirtIO-GPU + VirglRenderer (Linux DRM/KMS)" }
+    ],
+    sockets: ["tlm_target_socket", "irq_initiator_socket"],
+    code: "// Stub trả về GPU_ID và báo Job Done sau 100 us\njob_submit.on_write([this](u32 v) { irq_ev.notify(100, SC_US); });"
+  },
+  "vpu-csi": {
+    tier: "stub", badge: "STUB / HOST OFFLOAD",
+    title: "Video Processing Unit (4K H.264/H.265) + 4× MIPI-CSI",
+    cls: "k3x_vpu_ffmpeg + k3x_csi_injector : vcml::peripheral",
+    desc: "VPU nhận buffer bitstream từ RAM qua DMA, gọi thư viện libavcodec (FFmpeg) trên máy host để giải mã/mã hóa rồi ghi khung hình kết quả ngược về RAM. 4 cổng MIPI-CSI đọc khung hình YUV/RAW từ file host để kiểm thử pipeline camera.",
+    kv: [
+      { k: "Decode / Encode", v: "H.264/H.265 4K120 DEC / 4K60 ENC (Host FFmpeg)" },
+      { k: "MIPI-CSI A..D", v: "4-lane (A,B) + 2-lane (C,D) Frame Injector" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (DMA)", "irq_initiator_socket"],
+    code: "// Đọc frame từ file .yuv và đẩy vào DMA buffer của MIPI-CSIA\ndma_out.write(csi_fb_addr, yuv_frame_buf, frame_bytes);"
+  },
+  "dpu-display": {
+    tier: "custom", badge: "CUSTOM VCML PERIPHERAL",
+    title: "Display Controllers (DPU0 & DPU1) + MIPI-DSI / eDP",
+    cls: "k3x_dpu : vcml::peripheral + vcml::ui::display",
+    desc: "Hai bộ điều khiển hiển thị DPU0/DPU1 đọc vùng framebuffer từ LPDDR qua DMA theo chu kỳ 60Hz và đẩy thẳng ra backend vcml::ui::display (xem trực tiếp màn hình Linux/Android qua VNC hoặc cửa sổ SDL2). MIPI-DSI và eDP0/1 làm stub cấu hình.",
+    kv: [
+      { k: "Base Address", v: "0x1600_0000 (DPU0), 0x1600_4000 (DPU1)" },
+      { k: "Host Viewer", v: "VNC :5900 (DPU0), VNC :5901 (DPU1)" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (DMA)", "vcml::ui::display", "VSYNC IRQ"],
+    code: "m_disp = vcml::ui::display::lookup(\"vnc:5900\");\nm_disp->init(mode, fb_host_ptr);\nm_disp->render();"
+  },
+  "iommu": {
+    tier: "custom", badge: "CUSTOM VCML PERIPHERAL",
+    title: "IOMMU (High Speed I/O Address Translator)",
+    cls: "k3x_iommu : vcml::peripheral (TLM Proxy)",
+    desc: "Đứng chắn giữa PCIe 3.0 / USB 3.0 và Main Fabrix Bus. Nhận giao dịch DMA từ HSIO qua tlm_target_socket, tra bảng trang IOVA → PA (hoặc chạy bypass khi chưa bật) rồi chuyển tiếp ra Main Fabrix Bus qua tlm_initiator_socket.",
+    kv: [
+      { k: "Base Address", v: "0x1A00_0000" },
+      { k: "Mode", v: "Bypass (mặc định khi boot) → Page-Walk (khi Linux bật VFIO/IOMMU)" }
+    ],
+    sockets: ["tlm_target_socket (Regs)", "tlm_target_socket (DMA In)", "tlm_initiator_socket (DMA Out)"],
+    code: "u64 pa = iommu_enabled ? walk_page_table(tx.get_address()) : tx.get_address();\ntx.set_address(pa);\nout->b_transport(tx, t);"
+  },
+  "pcie-root": {
+    tier: "vcml", badge: "VCML BUILT-IN",
+    title: "PCIe 3.0 Root Complex (x8, x2, x2, x1)",
+    cls: "vcml::pci::root + vcml::pci::device",
+    desc: "Tận dụng trực tiếp khung PCIe có sẵn của VCML hỗ trợ cấu hình ECAM (256MB), phân bổ BAR và phát ngắt MSI tới AIA IMSIC. Có thể gắn thêm thiết bị PCIe ảo như NVMe SSD hoặc VirtIO-PCI.",
+    kv: [
+      { k: "ECAM Space", v: "0x2000_0000 – 0x2FFF_FFFF" },
+      { k: "MMIO32 Space", v: "0x4000_0000+" }
+    ],
+    sockets: ["tlm_target_socket (ECAM/MMIO)", "pci_initiator_socket", "tlm_initiator_socket (DMA/MSI)"],
+    code: "m_pcie.pci_out[0].bind(virtual_nvme.pci_in);"
+  },
+  "usb3-hsio": {
+    tier: "vcml", badge: "VCML BUILT-IN / CUSTOM",
+    title: "USB 3.0 Subsystem (2× Host, 1× Combo, 1× DRD)",
+    cls: "xHCI Controller + vcml::usb Protocol",
+    desc: "Triển khai bộ điều khiển chuẩn xHCI giao tiếp qua TLM-2.0 và tầng protocol vcml::usb để gắn thiết bị USB ảo (Mass Storage, Keyboard/Mouse, Ethernet Gadget).",
+    kv: [
+      { k: "Ports", v: "2× USB 3.0 Host, 1× PCIe/USB3 Combo, 1× USB 3.0 DRD" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (DMA)", "usb_initiator_socket"],
+    code: "m_usb3.usb_out.bind(virtual_usb_stick.usb_in);"
+  },
+  "serdes-phy": {
+    tier: "stub", badge: "REGISTER STUB",
+    title: "SerDes 8-Lane PHY & USB 3.0 PHY",
+    cls: "k3x_phy_stubs : vcml::peripheral",
+    desc: "Trong mô phỏng TLM-2.0 LT không mô phỏng sóng cao tần hay mã hóa 8b/10b/128b/130b. Khối này chỉ cung cấp thanh ghi cấu hình lane muxing (PCIe vs USB3) và trả về cờ PHY_READY / PLL_LOCK.",
+    kv: [
+      { k: "Base Address", v: "0x1A10_0000" },
+      { k: "Mục đích", v: "Giúp Linux PHY driver (phy-k3x-serdes) probe thành công" }
+    ],
+    sockets: ["tlm_target_socket"],
+    code: "serdes_stat.on_read([]() { return PHY_PLL_LOCK | LANE_UP_MASK; });"
+  },
+  "emmc-sd": {
+    tier: "vcml", badge: "VCML BUILT-IN",
+    title: "eMMC 5.1 / SD 3.0 Controller",
+    cls: "vcml::sd::sdhci + vcml::sd::sdcard",
+    desc: "Dùng trực tiếp bộ đôi SDHCI và SDCard có sẵn trong VCML, gắn tới file đĩa raw (.img) chứa phân vùng boot và Linux RootFS. Hỗ trợ sẵn DMA truyền khối dữ liệu.",
+    kv: [
+      { k: "Base Address", v: "0x1400_0000" },
+      { k: "Host Image", v: "disks/k3x_linux_rootfs.img" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (DMA)", "sd_initiator_socket", "irq_initiator_socket"],
+    code: "m_emmc.sd_out.bind(m_emmc_card.sd_in);\nm_emmc_card.image = \"disks/k3x_linux_rootfs.img\";"
+  },
+  "ufs-qspi": {
+    tier: "custom", badge: "CUSTOM VCML PERIPHERAL",
+    title: "UFS 2.2 & QSPI Flash Controller",
+    cls: "k3x_ufs_ctrl + k3x_qspi : vcml::peripheral",
+    desc: "UFS 2.2 triển khai chuẩn UFSHCI (UTP Transfer Request Descriptor + SCSI READ/WRITE) đọc ghi file disk image host. QSPI mô phỏng lệnh đọc/xóa/ghi NOR/NAND Flash (XIP + SPI mode) dùng chứa firmware.",
+    kv: [
+      { k: "Base Address", v: "0x1401_0000 (UFS), 0x1401_8000 (QSPI)" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (UFS DMA)", "irq_initiator_socket"],
+    code: "// QSPI XIP window có thể ánh xạ trực tiếp như ROM/Memory\nm_fabrix.bind(m_qspi.xip_in, 0x08000000, 0x08ffffff);"
+  },
+  "gmac-tsn": {
+    tier: "vcml", badge: "VCML BUILT-IN + EXT",
+    title: "3× GMAC (TSN — Time-Sensitive Networking)",
+    cls: "vcml::eth::* + Custom TSN PTP/TAS Wrapper",
+    desc: "Dùng backend mạng vcml::eth nối ra giao diện Linux TAP/Bridge hoặc SLIRP để SSH/NFS vào máy ảo K3x. Bổ sung các thanh ghi PTP Hardware Clock (PHC) đồng bộ theo sc_time_stamp() để test TSN.",
+    kv: [
+      { k: "Base Address", v: "0x1402_0000 (3 kênh)" },
+      { k: "Network Backend", v: "tap:tap0 hoặc slirp:0" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (DMA)", "eth_initiator_socket"],
+    code: "k3x.gmac0.backends = \"tap:tap0\";\n// PTP clock đọc trực tiếp sc_core::sc_time_stamp()"
+  },
+  "usb2-host": {
+    tier: "vcml", badge: "VCML BUILT-IN",
+    title: "USB 2.0 Host + Virtual HUB",
+    cls: "EHCI/OHCI + vcml::usb",
+    desc: "Cung cấp bus USB 2.0 cho thiết bị ngoại vi tốc độ thấp/trung bình qua socket chuẩn vcml::usb.",
+    kv: [
+      { k: "Base Address", v: "0x1403_0000" }
+    ],
+    sockets: ["tlm_target_socket", "tlm_initiator_socket (DMA)", "usb_initiator_socket"],
+    code: "m_usb2.usb_out.bind(m_usb2_hub.usb_in);"
+  },
+  "lsio-serial": {
+    tier: "vcml", badge: "VCML BUILT-IN",
+    title: "11× UART, 4× SPI, 7× I2C, 2× SDIO",
+    cls: "vcml::serial::ns16550/pl011, spi::bus, i2c::bus, sd::sdhci",
+    desc: "Toàn bộ ngoại vi nối tiếp tốc độ thấp được nhóm sau APB Bridge (vcml::generic::bus) và khởi tạo gọn gàng bằng sc_vector. UART0 làm console chính cho Linux (PTY/TCP).",
+    kv: [
+      { k: "Base Address", v: "0x1200_0000 (APB Sub-bus)" },
+      { k: "Console", v: "telnet localhost 5000 (UART0)" }
+    ],
+    sockets: ["serial_initiator_socket", "spi_initiator_socket", "i2c_initiator_socket"],
+    code: "sc_vector<vcml::serial::ns16550> m_uarts;\nm_uarts.init(11);"
+  },
+  "lsio-can-gpio": {
+    tier: "vcml", badge: "VCML BUILT-IN",
+    title: "5× CAN-FD & 132× GPIO",
+    cls: "vcml::can::bus + vcml::gpio::mmgpio",
+    desc: "5 kênh CAN-FD nối trực tiếp vào SocketCAN (vcan0..vcan4) trên máy Linux host giúp gửi/nhận frame CAN-FD thật bằng cansend/candump. 132 chân GPIO quản lý qua 5 bank 32-bit mmgpio.",
+    kv: [
+      { k: "CAN Backend", v: "Linux SocketCAN (vcan0)" },
+      { k: "GPIO Banks", v: "5 banks × 32 pins (132 active)" }
+    ],
+    sockets: ["can_initiator_socket[5]", "gpio_initiator_socket[132]"],
+    code: "sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0"
+  },
+  "lsio-custom": {
+    tier: "custom", badge: "CUSTOM VCML PERIPHERAL",
+    title: "6× I2S/PCM, 20× PWM, 2× IR-RX, eSPI",
+    cls: "Custom vcml::peripheral Models",
+    desc: "Nhóm ngoại vi đặc thù không có sẵn trong VCML chuẩn: viết nhanh bằng vcml::peripheral. PWM xuất giá trị duty-cycle/tần số ra log/VSP; I2S đẩy audio stream ra file/PulseAudio; IR-RX và eSPI cho phép inject gói tin test driver.",
+    kv: [
+      { k: "Base Address", v: "0x1208_0000" }
+    ],
+    sockets: ["tlm_target_socket", "irq_initiator_socket"],
+    code: "pwm_duty.on_write([this](u32 d) { log_info(\"PWM duty=%u%%\", d); });"
+  },
+  "be-storage": { tier: "host", badge: "HOST BACKEND", title: "Block & Flash Storage Images", cls: "Host Filesystem (.img / .bin)", desc: "Các file đĩa ảo trên máy Linux host gắn vào eMMC, UFS và QSPI để lưu Bootloader, Kernel và RootFS.", kv: [{k:"Format",v:"Raw / QCOW2 / Binary"}], sockets: ["POSIX mmap / pread / pwrite"], code: "dd if=/dev/zero of=disks/k3x_linux_rootfs.img bs=1M count=2048" },
+  "be-net": { tier: "host", badge: "HOST BACKEND", title: "Linux Network & SocketCAN", cls: "TAP / SLIRP / vcan", desc: "Kết nối mạng thật từ K3x Linux ra máy host (SSH, SCP, NFS root) và mô phỏng mạng ô tô/công nghiệp CAN-FD.", kv: [{k:"Tools",v:"ip tuntap, can-utils (candump/cansend)"}], sockets: ["tap0", "vcan0"], code: "candump vcan0" },
+  "be-display": { tier: "host", badge: "HOST BACKEND", title: "Display & Video Backends", cls: "VNC / SDL2 / FFmpeg", desc: "Hiển thị trực tiếp đầu ra từ DPU0/DPU1 qua VNC viewer và cung cấp nguồn video thực cho VPU/MIPI-CSI.", kv: [{k:"Viewer",v:"vncviewer localhost:5900"}], sockets: ["TCP :5900", "libavcodec"], code: "vncviewer localhost:5900" },
+  "be-serial": { tier: "host", badge: "HOST BACKEND", title: "Serial Consoles & Virtual Sensors", cls: "PTY / TCP / Virtual I2C-SPI", desc: "Mở terminal tương tác cho Linux (AP) và ZephyrOS (RT24), đồng thời mô phỏng thiết bị ngoại vi thật bên ngoài chip (PMIC, IMU).", kv: [{k:"Ports",v:"TCP :5000 (AP), TCP :5001 (RT24)"}], sockets: ["PTY", "TCP"], code: "nc localhost 5000" },
+  "be-debug": { tier: "host", badge: "HOST BACKEND", title: "GDB & VCML Session Protocol (VSP)", cls: "Multi-core Debug & Telemetry", desc: "Debug đồng thời nhân AP (Linux kernel/driver) và nhân RT24 (Zephyr), kết hợp công cụ VSP kiểm tra trạng thái thanh ghi và log giao dịch bus.", kv: [{k:"Clients",v:"riscv64-elf-gdb, viper (VSP)"}], sockets: ["TCP :1234", "TCP :1235", "TCP :5555"], code: "viper -p 5555" },
+  "be-ucie": { tier: "host", badge: "HOST BACKEND", title: "UCIe Peer Die & Crypto Libraries", cls: "Unix Socket / OpenSSL 3", desc: "Kết nối sang một tiến trình K3x VP thứ hai để mô phỏng hệ thống Multi-Chiplet qua UCIe, cùng thư viện mật mã OpenSSL 3.", kv: [{k:"Libs",v:"libcrypto.so.3 (AES/RSA/ECC/SM2-4)"}], sockets: ["Unix Socket", "Shared Lib"], code: "dnf install openssl-devel" }
+};
+
+// Render Inspector
+function selectNode(id) {
+  const data = NODE_DATA[id];
+  if (!data) return;
+
+  document.querySelectorAll('.node-box').forEach(el => el.classList.remove('selected'));
+  const target = document.querySelector(`.node-box[data-id="${id}"]`);
+  if (target) target.classList.add('selected');
+
+  const badge = document.getElementById('inspBadge');
+  badge.className = 'tier-badge ' + data.tier;
+  badge.textContent = data.badge;
+
+  document.getElementById('inspTitle').textContent = data.title;
+  document.getElementById('inspClass').textContent = data.cls;
+  document.getElementById('inspDesc').textContent = data.desc;
+
+  const kvBox = document.getElementById('inspKV');
+  kvBox.innerHTML = data.kv.map(item =>
+    `<div class="kv-item"><strong>${item.k}</strong><code>${item.v}</code></div>`
+  ).join('');
+
+  const sockBox = document.getElementById('inspSockets');
+  sockBox.innerHTML = data.sockets.map(s => `<span class="tag">${s}</span>`).join('');
+
+  document.getElementById('inspCode').textContent = data.code;
+}
+
+document.querySelectorAll('.node-box').forEach(el => {
+  el.addEventListener('click', () => selectNode(el.dataset.id));
+});
+
+// Initialize default selection
+selectNode('qemu-main');
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Filters
+document.querySelectorAll('.pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+
+    const nodes = document.querySelectorAll('.node-box');
+    const conns = document.querySelectorAll('.conn-group');
+
+    if (f === 'all') {
+      nodes.forEach(n => n.classList.remove('dimmed'));
+      conns.forEach(c => { c.classList.remove('dimmed'); });
+      return;
+    }
+
+    if (['dmi', 'irq', 'dma'].includes(f)) {
+      const keepIds = {
+        dmi: ['qemu-main', 'cluster-c', 'cluster-d', 'qemu-bridge', 'main-fabrix', 'int-mem', 'ext-ddr'],
+        irq: ['qemu-main', 'rt24-cpu', 'qemu-bridge', 'rcpu-bus', 'aia-irq', 'ipc-dma', 'pmu-clk'],
+        dma: ['main-fabrix', 'ext-ddr', 'ipc-dma', 'iommu', 'pcie-root', 'usb3-hsio', 'dpu-display', 'vpu-csi', 'emmc-sd', 'ufs-qspi', 'gmac-tsn', 'sec-ciphers']
+      }[f];
+
+      nodes.forEach(n => {
+        n.classList.toggle('dimmed', !keepIds.includes(n.dataset.id));
+      });
+      conns.forEach(c => {
+        c.classList.toggle('dimmed', c.dataset.path !== f);
+      });
+      return;
+    }
+
+    // Tier filter
+    nodes.forEach(n => {
+      n.classList.toggle('dimmed', n.dataset.tier !== f);
+    });
+    conns.forEach(c => c.classList.add('dimmed'));
+  });
+});
+
+// Zoom Controls
+let zoom = 1.0;
+const svg = document.getElementById('archSvg');
+const zoomPct = document.getElementById('zoomPct');
+function applyZoom() {
+  svg.style.transform = `scale(${zoom})`;
+  zoomPct.textContent = Math.round(zoom * 100) + '%';
+}
+document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, +(zoom + 0.15).toFixed(2)); applyZoom(); });
+document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.65, +(zoom - 0.15).toFixed(2)); applyZoom(); });
+document.getElementById('zoomReset').addEventListener('click', () => { zoom = 1.0; applyZoom(); });
+
+// Theme Toggle
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    themeBtn.textContent = 'Chế độ tối';
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    themeBtn.textContent = 'Chế độ sáng';
+  }
+});
+
+// Copy code
+function copyCode(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(id).previousElementSibling;
+    const orig = btn.textContent;
+    btn.textContent = 'Đã copy!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+</script>
+</body>
+</html>

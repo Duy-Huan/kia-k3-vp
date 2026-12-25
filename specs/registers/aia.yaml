@@ -1,0 +1,30 @@
+ip: aia
+title: "RISC-V AIA (APLIC & IMSIC)"
+subsystem: sysctl_sub
+standard_ref: "RISC-V Advanced Interrupt Architecture (AIA) Specification v1.0, Chapters 3 (IMSIC) & 4 (APLIC)"
+base_addr: "0x0C000000 (APLIC-M), 0x0D000000 (APLIC-S), 0x24000000 (IMSIC-M), 0x28000000 (IMSIC-S)"
+registers:
+  - { name: DOMAINCFG,     offset: 0x0000, width: 32, access: RW,  reset: 0x80000000, desc: "APLIC Domain configuration (bit31=RO 1, bit8=IE, bit2=DM, bit0=BE)" }
+  - { name: SOURCECFG_1,   offset: 0x0004, width: 32, access: RW,  reset: 0x00000000, desc: "Source configuration array [1..63] (SM[2:0]: 0=inactive, 1=detached, 4=edge1, 5=edge0, 6=level1, 7=level0)" }
+  - { name: SETIP_0,       offset: 0x1C00, width: 32, access: RW,  reset: 0x00000000, desc: "Set interrupt-pending bits [31:0]" }
+  - { name: SETIP_1,       offset: 0x1C04, width: 32, access: RW,  reset: 0x00000000, desc: "Set interrupt-pending bits [63:32]" }
+  - { name: SETIPNUM,      offset: 0x1CDC, width: 32, access: WO,  reset: 0x00000000, desc: "Set interrupt-pending bit by interrupt identity number" }
+  - { name: IN_CLRIP_0,    offset: 0x1D00, width: 32, access: RW,  reset: 0x00000000, desc: "Read rectified input / Write-1-to-clear pending bits [31:0]" }
+  - { name: IN_CLRIP_1,    offset: 0x1D04, width: 32, access: RW,  reset: 0x00000000, desc: "Read rectified input / Write-1-to-clear pending bits [63:32]" }
+  - { name: CLRIPNUM,      offset: 0x1DDC, width: 32, access: WO,  reset: 0x00000000, desc: "Clear interrupt-pending bit by interrupt identity number" }
+  - { name: SETIE_0,       offset: 0x1E00, width: 32, access: RW,  reset: 0x00000000, desc: "Set interrupt-enable bits [31:0]" }
+  - { name: SETIE_1,       offset: 0x1E04, width: 32, access: RW,  reset: 0x00000000, desc: "Set interrupt-enable bits [63:32]" }
+  - { name: SETIENUM,      offset: 0x1EDC, width: 32, access: WO,  reset: 0x00000000, desc: "Set interrupt-enable bit by interrupt identity number" }
+  - { name: CLRIE_0,       offset: 0x1F00, width: 32, access: WO,  reset: 0x00000000, desc: "Clear interrupt-enable bits [31:0]" }
+  - { name: CLRIE_1,       offset: 0x1F04, width: 32, access: WO,  reset: 0x00000000, desc: "Clear interrupt-enable bits [63:32]" }
+  - { name: CLRIENUM,      offset: 0x1FDC, width: 32, access: WO,  reset: 0x00000000, desc: "Clear interrupt-enable bit by interrupt identity number" }
+  - { name: GENMSI,        offset: 0x3000, width: 32, access: RW,  reset: 0x00000000, desc: "Generate extemporaneous MSI to IMSIC (HartIndex[31:18], EIID[10:0])" }
+  - { name: TARGET_1,      offset: 0x3004, width: 32, access: RW,  reset: 0x00000001, desc: "Target routing array [1..63] (HartIndex[31:18], IPRIO/EIID)" }
+  - { name: IDC_IDELIVERY, offset: 0x4000, width: 32, access: RW,  reset: 0x00000000, desc: "IDC Hart 0..5 (stride 0x20): Interrupt Delivery Control" }
+  - { name: IDC_ITHRESHOLD,offset: 0x4008, width: 32, access: RW,  reset: 0x00000000, desc: "IDC Hart 0..5: Priority threshold (0 = allow all)" }
+  - { name: IDC_TOPI,      offset: 0x4018, width: 32, access: RO,  reset: 0x00000000, desc: "IDC Hart 0..5: Top pending & enabled interrupt (ID[25:16], PRIO[7:0])" }
+  - { name: IDC_CLAIMI,    offset: 0x401C, width: 32, access: RO,  reset: 0x00000000, desc: "IDC Hart 0..5: Claim top interrupt (atomic read-and-clear pending)" }
+  - { name: IMSIC_SETEIPNUM_LE, offset: 0x0000, width: 32, access: WO, reset: 0x00000000, desc: "IMSIC per-hart (stride 0x1000): Write little-endian EIID to pend MSI" }
+  - { name: IMSIC_EIP0,    offset: 0x0040, width: 32, access: RW,  reset: 0x00000000, desc: "IMSIC per-hart: Pending MSI bitmap [31:0] (W1C on claim/clear)" }
+  - { name: IMSIC_EIE0,    offset: 0x0080, width: 32, access: RW,  reset: 0xFFFFFFFF, desc: "IMSIC per-hart: Enable MSI bitmap [31:0]" }
+  - { name: IMSIC_TOPEI,   offset: 0x00C0, width: 32, access: RO,  reset: 0x00000000, desc: "IMSIC per-hart: Top pending enabled MSI (EIID[26:16]|EIID[10:0]); write clears" }

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verification Plan — K3x VP Documentation</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9;
+    --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #2563eb; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --surface2: #1e293b;
+    --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #60a5fa; --code-bg: #020617; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          background: var(--bg); color: var(--text); display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  aside { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
+           position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  aside h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); margin: 0 0 12px; }
+  aside h3 { font-size: 11px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  aside a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none;
+             color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  aside a:hover, aside a.active { background: var(--surface2); color: var(--accent); font-weight: 600; }
+  main { padding: 28px 36px; max-width: 1180px; width: 100%; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+             padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .search-box { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+                 background: var(--surface); color: var(--text); width: 280px; font-size: 13px; }
+  .btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+          background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; background: var(--surface); }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+          background: var(--surface2); padding: 2px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 14px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  h1 { margin-top: 0; font-size: 24px; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 26px; font-size: 18px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+            font-weight: 700; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } }
+</style>
+</head>
+<body>
+<aside>
+  <h2>K3x Series AI CPU VP</h2>
+  <h3>Overview</h3>
+  <a href="../index.html">Home / Navigation</a>
+  <a href="../architecture/system_architecture.html">System Architecture</a>
+  <a href="../architecture/memory_map_io.html">Memory Map &amp; IRQ Routing</a>
+  <a href="../architecture/codesign_and_arch_eval.html">SW/HW Co-Design &amp; gem5 Eval</a>
+  <h3>Subsystems</h3>
+  <a href="../subsystems/computing_unit.html">Computing Unit (X100/A100)</a>
+  <a href="../subsystems/rcpu_subsystem.html">RCPU Subsystem (RT24)</a>
+  <a href="../subsystems/system_control.html">System Control &amp; Security</a>
+  <a href="../subsystems/hsio_subsystem.html">High Speed I/O (HSIO)</a>
+  <a href="../subsystems/connectivity_subsystem.html">Connectivity Subsystem</a>
+  <a href="../subsystems/lsio_subsystem.html">Low Speed I/O (LSIO)</a>
+  <a href="../subsystems/multimedia_subsystem.html">Multimedia &amp; Display</a>
+  <h3>IP Designs</h3>
+  <a href="../ips/aia.html">AIA</a>
+  <a href="../ips/ciphers.html">CIPHERS</a>
+  <a href="../ips/dma.html">DMA</a>
+  <a href="../ips/dpu.html">DPU</a>
+  <a href="../ips/iommu.html">IOMMU</a>
+  <a href="../ips/lsio_custom.html">LSIO_CUSTOM</a>
+  <a href="../ips/mailbox.html">MAILBOX</a>
+  <a href="../ips/phy_and_mm_stubs.html">PHY_AND_MM_STUBS</a>
+  <a href="../ips/pmu.html">PMU</a>
+  <a href="../ips/spinlock.html">SPINLOCK</a>
+  <a href="../ips/tsn_gmac.html">TSN_GMAC</a>
+  <a href="../ips/ucie.html">UCIE</a>
+  <a href="../ips/ufs_qspi.html">UFS_QSPI</a>
+  <h3>Verification</h3>
+  <a href="../verification/verification_plan.html" class="active">Verification &amp; 100% Coverage</a>
+</aside>
+<main>
+  <div class="topbar">
+    <div><span class="badge">Pre-RTL Virtual Platform Docs</span></div>
+    <div>
+      <input class="search-box" id="tableFilter" placeholder="Filter tables (address, register, IRQ)..." />
+      <button class="btn" id="themeBtn">Toggle Dark/Light</button>
+    </div>
+  </div>
+  <article><h1>Verification Plan &amp; 100% Coverage Policy</h1>
+<p>All tests reside under <code>verify/</code> and follow a strict bottom-up 4-tier pyramid + mandatory regression and 100% coverage enforcement:</p>
+<ol>
+<li><strong>Tier 1 — Unit Tests (<code>verify/unit/&lt;ip&gt;/</code>):</strong> Written BEFORE every IP (TDD). Verifies reset values, RW/RO/W1C semantics, edge cases, clock/reset, DMA, and IRQ lines under ASan + UBSan.</li>
+<li><strong>Tier 2 — Subsystem Tests (<code>verify/subsystem/&lt;subsys&gt;/</code>):</strong> Verifies each subsystem (<code>rcpu_sub</code>, <code>sysctl_sub</code>, <code>hsio_sub</code>, <code>connectivity_sub</code>, <code>lsio_sub</code>, <code>multimedia_sub</code>) in isolation.</li>
+<li><strong>Tier 3 — System Tests (<code>verify/system/</code>):</strong> Verifies full <code>k3x_soc</code> interconnect routing, DMA+AIA flow, IOMMU translation, AP↔RT24 Mailbox/Spinlock IPC, and Ciphers+DPU flows.</li>
+<li><strong>Tier 4 — Integration Tests (<code>verify/integration/</code>):</strong></li>
+<li>Cross-backend bare-metal smoke parity (<code>QEMU Option A</code> vs <code>QEMU Option B</code> vs <code>gem5 TLM</code>)</li>
+<li>ZephyrOS SW/HW Co-Design (<code>k3x_ap</code> + <code>k3x_rt24</code>) on QEMU</li>
+<li>Pre-RTL Architecture Evaluation on gem5 (<code>--option classic</code> &amp; <code>--option ruby</code>) with <code>stats.txt</code> regression bounds</li>
+<li><strong>Regression &amp; 100% Coverage Gate (<code>verify/scripts/run_coverage.sh</code> &amp; <code>run_regression.sh</code>):</strong></li>
+<li>Requires <strong>100.0% Line Coverage &amp; 100.0% Function Coverage</strong> across <code>platform/</code> and <code>hosts/stub_host/</code>.</li>
+<li>Automatically generates hierarchical <code>.md</code> and <code>.html</code> reports in <code>build/reports/</code> (<code>cpu/</code>, <code>system/</code>, <code>subsystems/</code>, <code>ips/</code>).</li>
+</ol></article>
+</main>
+<script>
+  document.getElementById('themeBtn').onclick = () => {
+    const d = document.documentElement;
+    d.setAttribute('data-theme', d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+  const filter = document.getElementById('tableFilter');
+  filter.oninput = () => {
+    const q = filter.value.toLowerCase();
+    document.querySelectorAll('table tbody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+</script>
+</body>
+</html>

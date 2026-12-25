@@ -1,0 +1,19 @@
+ip: phy_and_mm_stubs
+title: "K3x PHY Stubs (DDR/SerDes/USB3/MIPI/eDP) & Multimedia Stubs (VPU/CSI/GPU)"
+subsystem: hsio_sub
+standard_ref: "Linux phy-generic Register Stub + V4L2/DRM Job-Submit Stub Convention"
+base_addr: "0x1A100000 (PHY_STUBS), 0x16010000 (VPU_CSI), 0x16020000 (GPU)"
+registers:
+  - { name: DDR_PHY_CTRL,    offset: 0x000, width: 32, access: RW,  reset: 0x00000000, desc: "LPDDR4x/5 PHY Init/Training Request" }
+  - { name: DDR_PHY_STAT,    offset: 0x004, width: 32, access: RO,  reset: 0x00000007, desc: "Bit0: INIT_DONE=1; Bit1: CALIB_PASS=1; Bit2: PLL_LOCK=1" }
+  - { name: SERDES_MUX_CFG,  offset: 0x010, width: 32, access: RW,  reset: 0x000000FF, desc: "8-Lane SerDes PCIe/USB3 Muxing Config" }
+  - { name: SERDES_PHY_STAT, offset: 0x014, width: 32, access: RO,  reset: 0x000001FF, desc: "Bit8: PLL_LOCK=1; Bits[7:0]: LANE_UP_MASK=0xFF" }
+  - { name: USB3_PHY_STAT,   offset: 0x020, width: 32, access: RO,  reset: 0x00000003, desc: "Bit0: PHY_READY=1; Bit1: VBUS_VALID=1" }
+  - { name: DISP_PHY_STAT,   offset: 0x030, width: 32, access: RO,  reset: 0x00000007, desc: "Bit0: MIPI_DSI_LOCK; Bit1: EDP0_HPD; Bit2: EDP1_HPD" }
+  - { name: VPU_CMD,         offset: 0x000, width: 32, access: WO,  reset: 0x00000000, desc: "VPU Decode/Encode Job Submit (Bit0: DEC, Bit1: ENC)" }
+  - { name: VPU_IRQ_STAT,    offset: 0x004, width: 32, access: W1C, reset: 0x00000000, desc: "Bit0: VPU Done; Bit1: CSI Frame Ready (W1C)" }
+  - { name: CSI_INJECT,      offset: 0x008, width: 32, access: WO,  reset: 0x00000000, desc: "Write non-zero to inject a synthetic MIPI-CSI frame + IRQ" }
+  - { name: GPU_ID,          offset: 0x000, width: 32, access: RO,  reset: 0x4B334750, desc: "GPU Hardware ID ('K3GP')" }
+  - { name: GPU_JOB_SUBMIT,  offset: 0x004, width: 32, access: WO,  reset: 0x00000000, desc: "Write job ID to trigger completion IRQ & increment GPU_JOB_CNT" }
+  - { name: GPU_IRQ_STAT,    offset: 0x008, width: 32, access: W1C, reset: 0x00000000, desc: "Bit0: GPU Job Done IRQ (W1C)" }
+  - { name: GPU_JOB_CNT,     offset: 0x00C, width: 32, access: RO,  reset: 0x00000000, desc: "Completed GPU jobs count" }

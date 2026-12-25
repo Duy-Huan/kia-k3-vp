@@ -1,0 +1,70 @@
+# K3x Series AI CPU Virtual Platform — 6-Stage Sequential CI/CD Pipeline
+# Runs inside the SINGLE Rocky Linux 9 container image: localhost/k3x-vp-env:latest
+
+image: localhost/k3x-vp-env:latest
+
+stages:
+  - hygiene
+  - unit_test
+  - subsystem_system_test
+  - regression_coverage_100
+  - dual_smoke_and_gem5
+  - integration_os
+
+variables:
+  K3X_CPU_BACKEND: "STUB"
+
+gate_hygiene:
+  stage: hygiene
+  script:
+    - ./scripts/ci_gate.sh --stage hygiene
+
+gate_unit_test:
+  stage: unit_test
+  needs: [gate_hygiene]
+  script:
+    - ./scripts/ci_gate.sh --stage unit
+
+gate_subsystem_and_system:
+  stage: subsystem_system_test
+  needs: [gate_unit_test]
+  script:
+    - ./scripts/ci_gate.sh --stage subsystem-system
+
+gate_regression_coverage_100:
+  stage: regression_coverage_100
+  needs: [gate_subsystem_and_system]
+  script:
+    - ./scripts/ci_gate.sh --stage regression-coverage
+  coverage: '/^lines:\s+(\d+\.\d+)%/'
+  artifacts:
+    when: always
+    paths:
+      - build/reports/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: build/reports/system/coverage.xml
+
+gate_dual_smoke_and_gem5:
+  stage: dual_smoke_and_gem5
+  needs: [gate_regression_coverage_100]
+  script:
+    - ./scripts/ci_gate.sh --stage dual-smoke
+  artifacts:
+    paths:
+      - build/artifacts/
+      - build/option-a-ocx/k3x_vp
+      - build/option-b-rp/k3x_vp
+      - build/gem5-tlm/k3x_vp
+
+gate_integration_os:
+  stage: integration_os
+  needs: [gate_dual_smoke_and_gem5]
+  script:
+    - ./scripts/ci_gate.sh --stage integration
+  artifacts:
+    when: always
+    paths:
+      - build/reports/
+      - build/m5out/

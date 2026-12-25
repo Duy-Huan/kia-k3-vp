@@ -1,0 +1,130 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "17",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "unit-test",
+      "inherits": "base",
+      "displayName": "Tier 1: Unit Tests (STUB + ASan/UBSan)",
+      "binaryDir": "${sourceDir}/build/unit-test",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "K3X_CPU_BACKEND": "STUB",
+        "K3X_ENABLE_ASAN": "ON",
+        "K3X_ENABLE_COVERAGE": "OFF",
+        "K3X_BUILD_VERIFY": "ON"
+      }
+    },
+    {
+      "name": "subsystem-test",
+      "inherits": "unit-test",
+      "displayName": "Tier 2: Subsystem Tests (STUB + ASan/UBSan)",
+      "binaryDir": "${sourceDir}/build/subsystem-test"
+    },
+    {
+      "name": "system-test",
+      "inherits": "unit-test",
+      "displayName": "Tier 3: System Tests (STUB + ASan/UBSan)",
+      "binaryDir": "${sourceDir}/build/system-test"
+    },
+    {
+      "name": "coverage",
+      "inherits": "base",
+      "displayName": "Regression + 100% Coverage (STUB + gcov)",
+      "binaryDir": "${sourceDir}/build/coverage",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "K3X_CPU_BACKEND": "STUB",
+        "K3X_ENABLE_ASAN": "OFF",
+        "K3X_ENABLE_COVERAGE": "ON",
+        "K3X_BUILD_VERIFY": "ON"
+      }
+    },
+    {
+      "name": "option-a-ocx",
+      "inherits": "base",
+      "displayName": "Option A: QEMU In-Process OCX/QBox + DMI",
+      "binaryDir": "${sourceDir}/build/option-a-ocx",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "K3X_CPU_BACKEND": "OCX",
+        "K3X_ENABLE_ASAN": "OFF",
+        "K3X_ENABLE_COVERAGE": "OFF",
+        "K3X_BUILD_VERIFY": "OFF"
+      }
+    },
+    {
+      "name": "option-b-rp",
+      "inherits": "base",
+      "displayName": "Option B: QEMU Out-of-Process Remote-Port",
+      "binaryDir": "${sourceDir}/build/option-b-rp",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "K3X_CPU_BACKEND": "REMOTE_PORT",
+        "K3X_ENABLE_ASAN": "OFF",
+        "K3X_ENABLE_COVERAGE": "OFF",
+        "K3X_BUILD_VERIFY": "OFF"
+      }
+    },
+    {
+      "name": "gem5-tlm",
+      "inherits": "base",
+      "displayName": "gem5 Host: TLM-2.0 Bridge (Classic & Ruby)",
+      "binaryDir": "${sourceDir}/build/gem5-tlm",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "K3X_CPU_BACKEND": "GEM5",
+        "K3X_ENABLE_ASAN": "OFF",
+        "K3X_ENABLE_COVERAGE": "OFF",
+        "K3X_BUILD_VERIFY": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "unit-test",      "configurePreset": "unit-test" },
+    { "name": "subsystem-test", "configurePreset": "subsystem-test" },
+    { "name": "system-test",    "configurePreset": "system-test" },
+    { "name": "coverage",       "configurePreset": "coverage" },
+    { "name": "option-a-ocx",   "configurePreset": "option-a-ocx" },
+    { "name": "option-b-rp",    "configurePreset": "option-b-rp" },
+    { "name": "gem5-tlm",       "configurePreset": "gem5-tlm" }
+  ],
+  "testPresets": [
+    {
+      "name": "unit-test",
+      "configurePreset": "unit-test",
+      "filter": { "include": { "label": "^unit$" } },
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "subsystem-test",
+      "configurePreset": "subsystem-test",
+      "filter": { "include": { "label": "^subsystem$" } },
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "system-test",
+      "configurePreset": "system-test",
+      "filter": { "include": { "label": "^system$" } },
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

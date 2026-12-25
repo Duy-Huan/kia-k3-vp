@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Architecture — K3x VP Documentation</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9;
+    --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #2563eb; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --surface2: #1e293b;
+    --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #60a5fa; --code-bg: #020617; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          background: var(--bg); color: var(--text); display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  aside { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
+           position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  aside h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); margin: 0 0 12px; }
+  aside h3 { font-size: 11px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  aside a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none;
+             color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  aside a:hover, aside a.active { background: var(--surface2); color: var(--accent); font-weight: 600; }
+  main { padding: 28px 36px; max-width: 1180px; width: 100%; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+             padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .search-box { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+                 background: var(--surface); color: var(--text); width: 280px; font-size: 13px; }
+  .btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+          background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; background: var(--surface); }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+          background: var(--surface2); padding: 2px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 14px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  h1 { margin-top: 0; font-size: 24px; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 26px; font-size: 18px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+            font-weight: 700; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } }
+</style>
+</head>
+<body>
+<aside>
+  <h2>K3x Series AI CPU VP</h2>
+  <h3>Overview</h3>
+  <a href="../index.html">Home / Navigation</a>
+  <a href="../architecture/system_architecture.html" class="active">System Architecture</a>
+  <a href="../architecture/memory_map_io.html">Memory Map &amp; IRQ Routing</a>
+  <a href="../architecture/codesign_and_arch_eval.html">SW/HW Co-Design &amp; gem5 Eval</a>
+  <h3>Subsystems</h3>
+  <a href="../subsystems/computing_unit.html">Computing Unit (X100/A100)</a>
+  <a href="../subsystems/rcpu_subsystem.html">RCPU Subsystem (RT24)</a>
+  <a href="../subsystems/system_control.html">System Control &amp; Security</a>
+  <a href="../subsystems/hsio_subsystem.html">High Speed I/O (HSIO)</a>
+  <a href="../subsystems/connectivity_subsystem.html">Connectivity Subsystem</a>
+  <a href="../subsystems/lsio_subsystem.html">Low Speed I/O (LSIO)</a>
+  <a href="../subsystems/multimedia_subsystem.html">Multimedia &amp; Display</a>
+  <h3>IP Designs</h3>
+  <a href="../ips/aia.html">AIA</a>
+  <a href="../ips/ciphers.html">CIPHERS</a>
+  <a href="../ips/dma.html">DMA</a>
+  <a href="../ips/dpu.html">DPU</a>
+  <a href="../ips/iommu.html">IOMMU</a>
+  <a href="../ips/lsio_custom.html">LSIO_CUSTOM</a>
+  <a href="../ips/mailbox.html">MAILBOX</a>
+  <a href="../ips/phy_and_mm_stubs.html">PHY_AND_MM_STUBS</a>
+  <a href="../ips/pmu.html">PMU</a>
+  <a href="../ips/spinlock.html">SPINLOCK</a>
+  <a href="../ips/tsn_gmac.html">TSN_GMAC</a>
+  <a href="../ips/ucie.html">UCIE</a>
+  <a href="../ips/ufs_qspi.html">UFS_QSPI</a>
+  <h3>Verification</h3>
+  <a href="../verification/verification_plan.html">Verification &amp; 100% Coverage</a>
+</aside>
+<main>
+  <div class="topbar">
+    <div><span class="badge">Pre-RTL Virtual Platform Docs</span></div>
+    <div>
+      <input class="search-box" id="tableFilter" placeholder="Filter tables (address, register, IRQ)..." />
+      <button class="btn" id="themeBtn">Toggle Dark/Light</button>
+    </div>
+  </div>
+  <article><h1>K3x System Architecture (SystemC / VCML + QEMU + gem5)</h1>
+<h2>Purpose: Pre-RTL SW/HW Co-Design &amp; Early Architecture Exploration</h2>
+<p><code>k3x-vp</code> decouples the SystemC/VCML SoC (<code>platform/soc/k3x_soc</code>) from the CPU host via a single link-time hardware interface (<code>hosts/include/k3x_cpu_host.h</code>), enabling <strong>four interchangeable CPU backends</strong> with zero <code>#ifdef</code> in <code>k3x_soc.cpp</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Backend (<code>K3X_CPU_BACKEND</code>)</th>
+<th>Purpose</th>
+<th>Fast-Path / Timing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STUB</code></td>
+<td>Unit, Subsystem, System, Regression &amp; 100% Coverage (<code>&lt;5s</code> build)</td>
+<td>Direct TLM-2.0 + DMI mock</td>
+</tr>
+<tr>
+<td><code>OCX</code> (Option A)</td>
+<td>QEMU In-Process (DMI fast-path) HW/SW Co-Design</td>
+<td>TLM-2.0 LT + DMI (<code>50 us</code> quantum)</td>
+</tr>
+<tr>
+<td><code>REMOTE_PORT</code> (Option B)</td>
+<td>Out-of-Process <code>Xilinx/qemu</code> + <code>libsystemctlm-soc</code> (AP + RT24)</td>
+<td>Unix Socket + shared <code>mmap</code> RAM</td>
+</tr>
+<tr>
+<td><code>GEM5</code></td>
+<td>Pre-RTL Microarchitecture Evaluation (<code>--option classic|ruby</code>)</td>
+<td><code>Gem5ToTlmBridge64</code> / <code>TlmToGem5Bridge64</code> → <code>stats.txt</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Topology Overview</h2>
+<pre><code class="language-text">  [ QEMU AP 6-Core / gem5 Cluster A-D ]      [ QEMU RT24 / RCPU Host ]
+                    |                                    |
+         hosts/include/k3x_cpu_host.h         k3x_rcpu_sub (Always-On)
+                    |                                    |
+        +===========v====================================v===========+
+        |       Main Fabrix Bus (vcml::generic::bus 64-bit TLM2)     |
+        +===+=========+===========+===========+===========+==========+
+            |         |           |           |           |
+         Memory    SysCtl       HSIO     Connectivity   LSIO / MM
+        ROM/SRAM  AIA/MBox     IOMMU     eMMC/UFS/QSPI  11xUART/CAN
+        TCM/DDR   DMA/PMU    PCIe/USB3    3xGMAC TSN    GPIO/PWM/I2S
+                  Ciphers    UCIe/PHYs       USB2       DPU0-1/VPU/GPU
+</code></pre>
+<h2>Interconnect &amp; Synchronization</h2>
+<ul>
+<li><strong>Loosely-Timed (LT) Quantum:</strong> <code>50 us</code> default (<code>specs/memory_map.yaml</code>).</li>
+<li><strong>DMI Fast-Path:</strong> Boot ROM (<code>0x0000_0000</code>), Internal SRAM (<code>0x0010_0000</code>), Cluster C/D TCM (<code>0x0040_0000</code>), QSPI XIP (<code>0x0800_0000</code>), and LPDDR4x/5 (<code>0x8000_0000</code>).</li>
+<li><strong>Interrupt Architecture:</strong> RISC-V AIA v1.0 (<code>APLIC</code> for wired IRQs 1..55, <code>IMSIC</code> for HSIO MSI) on AP Cluster; independent local <code>PLIC</code> + <code>CLINT</code> on RT24.</li>
+</ul></article>
+</main>
+<script>
+  document.getElementById('themeBtn').onclick = () => {
+    const d = document.documentElement;
+    d.setAttribute('data-theme', d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+  const filter = document.getElementById('tableFilter');
+  filter.oninput = () => {
+    const q = filter.value.toLowerCase();
+    document.querySelectorAll('table tbody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+</script>
+</body>
+</html>

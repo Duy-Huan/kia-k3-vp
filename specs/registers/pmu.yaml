@@ -1,0 +1,22 @@
+ip: pmu
+title: "K3x Management Unit (PMU, Clock/PLL, Reset, SP805 WDOG, T-Sensor)"
+subsystem: sysctl_sub
+standard_ref: "OpenTitan pwrmgr/clkmgr/rstmgr + ARM PrimeCell SP805 Watchdog Specification"
+base_addr: "0x10000000"
+registers:
+  - { name: PWR_CTRL,    offset: 0x000, width: 32, access: RW,  reset: 0x0000003F, desc: "Power domain enable bits: [0]=ClA, [1]=ClB, [2]=ClC, [3]=ClD, [4]=MM, [5]=HSIO" }
+  - { name: PWR_STAT,    offset: 0x004, width: 32, access: RO,  reset: 0x0000003F, desc: "Active power domain status mirror" }
+  - { name: PLL_CFG,     offset: 0x010, width: 32, access: RW,  reset: 0x0000002A, desc: "Main PLL multiplier (x 24MHz XTALOSC, default 42 => 1008 MHz)" }
+  - { name: PLL_STAT,    offset: 0x014, width: 32, access: RO,  reset: 0x00000003, desc: "Bit0: XTAL_24M_RDY; Bit1: PLL_LOCKED (stub returns locked immediately)" }
+  - { name: RST_CTRL,    offset: 0x020, width: 32, access: RW,  reset: 0x00000000, desc: "Subsystem soft reset request bits (Bit0: AP pulse, Bit1: HSIO, Bit2: MM)" }
+  - { name: RST_CAUSE,   offset: 0x024, width: 32, access: W1C, reset: 0x00000001, desc: "Bit0: POR; Bit1: SW_RST; Bit2: WDOG_RST; Bit3: THERMAL_RST" }
+  - { name: TSENS_CTRL,  offset: 0x040, width: 32, access: RW,  reset: 0x00000001, desc: "Bit0: EN; Bits[15:8]: Thermal trip threshold in degC (default 95C = 0x5F via init)" }
+  - { name: TSENS_DATA,  offset: 0x044, width: 32, access: RW,  reset: 0x0000002D, desc: "Current die temperature in degC (default 45C; writable for VSP thermal injection)" }
+  - { name: TSENS_THRESH,offset: 0x048, width: 32, access: RW,  reset: 0x0000005F, desc: "Thermal trip threshold in degC (default 95C)" }
+  - { name: PMU_IRQ_STAT,offset: 0x050, width: 32, access: W1C, reset: 0x00000000, desc: "Bit0: Thermal trip IRQ; Bit1: Power transition done IRQ" }
+  - { name: WDOG_LOAD,   offset: 0x100, width: 32, access: RW,  reset: 0xFFFFFFFF, desc: "ARM SP805 Watchdog Load Value" }
+  - { name: WDOG_VALUE,  offset: 0x104, width: 32, access: RO,  reset: 0xFFFFFFFF, desc: "ARM SP805 Watchdog Current Counter Value" }
+  - { name: WDOG_CTRL,   offset: 0x108, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: INTEN; Bit1: RESEN" }
+  - { name: WDOG_INTCLR, offset: 0x10C, width: 32, access: WO,  reset: 0x00000000, desc: "Write any value to clear WDOG IRQ and reload counter" }
+  - { name: WDOG_RIS,    offset: 0x110, width: 32, access: RO,  reset: 0x00000000, desc: "Bit0: Raw WDOG interrupt status" }
+  - { name: WDOG_LOCK,   offset: 0x1C0, width: 32, access: RW,  reset: 0x00000000, desc: "Write 0x1ACCE551 to unlock; read returns 0=unlocked, 1=locked" }

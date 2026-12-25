@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K3x Gigabit Ethernet MAC with TSN IEEE 1588 PTP — K3x VP Documentation</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9;
+    --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+    --accent: #2563eb; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --surface2: #1e293b;
+    --border: #334155; --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #60a5fa; --code-bg: #020617; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          background: var(--bg); color: var(--text); display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  aside { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
+           position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  aside h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); margin: 0 0 12px; }
+  aside h3 { font-size: 11px; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  aside a { display: block; padding: 5px 8px; border-radius: 6px; text-decoration: none;
+             color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  aside a:hover, aside a.active { background: var(--surface2); color: var(--accent); font-weight: 600; }
+  main { padding: 28px 36px; max-width: 1180px; width: 100%; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+             padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .search-box { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+                 background: var(--surface); color: var(--text); width: 280px; font-size: 13px; }
+  .btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+          background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; background: var(--surface); }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+          background: var(--surface2); padding: 2px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 14px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  h1 { margin-top: 0; font-size: 24px; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 26px; font-size: 18px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+            font-weight: 700; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } }
+</style>
+</head>
+<body>
+<aside>
+  <h2>K3x Series AI CPU VP</h2>
+  <h3>Overview</h3>
+  <a href="../index.html">Home / Navigation</a>
+  <a href="../architecture/system_architecture.html">System Architecture</a>
+  <a href="../architecture/memory_map_io.html">Memory Map &amp; IRQ Routing</a>
+  <a href="../architecture/codesign_and_arch_eval.html">SW/HW Co-Design &amp; gem5 Eval</a>
+  <h3>Subsystems</h3>
+  <a href="../subsystems/computing_unit.html">Computing Unit (X100/A100)</a>
+  <a href="../subsystems/rcpu_subsystem.html">RCPU Subsystem (RT24)</a>
+  <a href="../subsystems/system_control.html">System Control &amp; Security</a>
+  <a href="../subsystems/hsio_subsystem.html">High Speed I/O (HSIO)</a>
+  <a href="../subsystems/connectivity_subsystem.html">Connectivity Subsystem</a>
+  <a href="../subsystems/lsio_subsystem.html">Low Speed I/O (LSIO)</a>
+  <a href="../subsystems/multimedia_subsystem.html">Multimedia &amp; Display</a>
+  <h3>IP Designs</h3>
+  <a href="../ips/aia.html">AIA</a>
+  <a href="../ips/ciphers.html">CIPHERS</a>
+  <a href="../ips/dma.html">DMA</a>
+  <a href="../ips/dpu.html">DPU</a>
+  <a href="../ips/iommu.html">IOMMU</a>
+  <a href="../ips/lsio_custom.html">LSIO_CUSTOM</a>
+  <a href="../ips/mailbox.html">MAILBOX</a>
+  <a href="../ips/phy_and_mm_stubs.html">PHY_AND_MM_STUBS</a>
+  <a href="../ips/pmu.html">PMU</a>
+  <a href="../ips/spinlock.html">SPINLOCK</a>
+  <a href="../ips/tsn_gmac.html" class="active">TSN_GMAC</a>
+  <a href="../ips/ucie.html">UCIE</a>
+  <a href="../ips/ufs_qspi.html">UFS_QSPI</a>
+  <h3>Verification</h3>
+  <a href="../verification/verification_plan.html">Verification &amp; 100% Coverage</a>
+</aside>
+<main>
+  <div class="topbar">
+    <div><span class="badge">Pre-RTL Virtual Platform Docs</span></div>
+    <div>
+      <input class="search-box" id="tableFilter" placeholder="Filter tables (address, register, IRQ)..." />
+      <button class="btn" id="themeBtn">Toggle Dark/Light</button>
+    </div>
+  </div>
+  <article><h1>K3x Gigabit Ethernet MAC with TSN IEEE 1588 PTP</h1>
+<ul>
+<li><strong>IP Key:</strong> <code>tsn_gmac</code></li>
+<li><strong>Subsystem:</strong> <code>connectivity_sub</code></li>
+<li><strong>Base Address:</strong> <code>0x14020000 (GMAC0), 0x14021000 (GMAC1), 0x14022000 (GMAC2), 0x18250000 (R_GMAC)</code></li>
+<li><strong>Authoritative Standard Reference:</strong> Synopsys DWC_ether_qos (GMAC) + IEEE 1588 Precision Time Protocol Hardware Clock (PHC)</li>
+<li><strong>Unit Test Directory (TDD):</strong> <code>verify/unit/tsn_gmac/</code></li>
+</ul>
+<h2>Register Map</h2>
+<table>
+<thead>
+<tr>
+<th>Register</th>
+<th>Offset</th>
+<th>Width</th>
+<th>Access</th>
+<th>Reset Value</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MAC_CONFIG</code></td>
+<td><code>0x0000</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>Bit0: RE (RX En); Bit1: TE (TX En); Bit12: LM (Loopback); Bit14: FES (1000M)</td>
+</tr>
+<tr>
+<td><code>MAC_VERSION</code></td>
+<td><code>0x0010</code></td>
+<td>32-bit</td>
+<td><code>RO</code></td>
+<td><code>0x00003751</code></td>
+<td>DWC_eqos compatible core version</td>
+</tr>
+<tr>
+<td><code>IRQ_STAT</code></td>
+<td><code>0x0038</code></td>
+<td>32-bit</td>
+<td><code>W1C</code></td>
+<td><code>0x00000000</code></td>
+<td>Bit0: TX_DONE; Bit1: RX_READY; Bit2: PTP_ALARM (W1C)</td>
+</tr>
+<tr>
+<td><code>IRQ_EN</code></td>
+<td><code>0x003C</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>Interrupt enable mask</td>
+</tr>
+<tr>
+<td><code>TX_DATA</code></td>
+<td><code>0x0040</code></td>
+<td>32-bit</td>
+<td><code>WO</code></td>
+<td><code>0x00000000</code></td>
+<td>TX Frame FIFO word (loopback feeds RX FIFO when LM=1)</td>
+</tr>
+<tr>
+<td><code>RX_DATA</code></td>
+<td><code>0x0044</code></td>
+<td>32-bit</td>
+<td><code>RO</code></td>
+<td><code>0x00000000</code></td>
+<td>RX Frame FIFO word</td>
+</tr>
+<tr>
+<td><code>FIFO_STAT</code></td>
+<td><code>0x0048</code></td>
+<td>32-bit</td>
+<td><code>RO</code></td>
+<td><code>0x00000000</code></td>
+<td>Bits[15:0]: RX words available; Bits[31:16]: TX words sent</td>
+</tr>
+<tr>
+<td><code>PTP_CTRL</code></td>
+<td><code>0x0B00</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000001</code></td>
+<td>Bit0: TSENA (IEEE 1588 Timestamp Enable)</td>
+</tr>
+<tr>
+<td><code>PTP_SEC</code></td>
+<td><code>0x0B08</code></td>
+<td>32-bit</td>
+<td><code>RO</code></td>
+<td><code>0x00000000</code></td>
+<td>PTP Hardware Clock Seconds (synced to sc_time_stamp())</td>
+</tr>
+<tr>
+<td><code>PTP_NSEC</code></td>
+<td><code>0x0B0C</code></td>
+<td>32-bit</td>
+<td><code>RO</code></td>
+<td><code>0x00000000</code></td>
+<td>PTP Hardware Clock Nanoseconds (0..999999999)</td>
+</tr>
+<tr>
+<td><code>TSN_TAS_CTRL</code></td>
+<td><code>0x0C00</code></td>
+<td>32-bit</td>
+<td><code>RW</code></td>
+<td><code>0x00000000</code></td>
+<td>IEEE 802.1Qbv Time-Aware Shaper Gate Control</td>
+</tr>
+</tbody>
+</table></article>
+</main>
+<script>
+  document.getElementById('themeBtn').onclick = () => {
+    const d = document.documentElement;
+    d.setAttribute('data-theme', d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+  const filter = document.getElementById('tableFilter');
+  filter.oninput = () => {
+    const q = filter.value.toLowerCase();
+    document.querySelectorAll('table tbody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+</script>
+</body>
+</html>

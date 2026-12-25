@@ -1,0 +1,19 @@
+ip: ciphers
+title: "K3x Security, Efuse & Crypto Ciphers Engine"
+subsystem: sysctl_sub
+standard_ref: "OpenTitan aes/hmac/csrng/otp_ctrl Programming Model backed by OpenSSL 3.x EVP (AES-128-CBC/CTR, SHA-256, SM3, TRNG)"
+base_addr: "0x11000000"
+registers:
+  - { name: CTRL,        offset: 0x000, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: START; Bits[3:1]: ALGO (0=AES128-CBC, 1=AES128-CTR, 2=SHA256, 3=SM3); Bit4: DECRYPT; Bit5: IRQ_EN" }
+  - { name: STAT,        offset: 0x004, width: 32, access: RO,  reset: 0x00000001, desc: "Bit0: IDLE; Bit1: DONE; Bit2: ERR" }
+  - { name: IRQ_STAT,    offset: 0x008, width: 32, access: W1C, reset: 0x00000000, desc: "Bit0: Crypto Operation Done IRQ (W1C)" }
+  - { name: SRC_LO,      offset: 0x010, width: 32, access: RW,  reset: 0x00000000, desc: "DMA Input Buffer Address [31:0]" }
+  - { name: SRC_HI,      offset: 0x014, width: 32, access: RW,  reset: 0x00000000, desc: "DMA Input Buffer Address [63:32]" }
+  - { name: DST_LO,      offset: 0x018, width: 32, access: RW,  reset: 0x00000000, desc: "DMA Output Buffer Address [31:0]" }
+  - { name: DST_HI,      offset: 0x01C, width: 32, access: RW,  reset: 0x00000000, desc: "DMA Output Buffer Address [63:32]" }
+  - { name: DATA_LEN,    offset: 0x020, width: 32, access: RW,  reset: 0x00000000, desc: "Input payload length in bytes (16B multiple for CBC ciphers)" }
+  - { name: KEY_0_3,     offset: 0x040, width: 32, access: RW,  reset: 0x00000000, desc: "128-bit Symmetric Key [0..3] (0x40..0x4C)" }
+  - { name: IV_0_3,      offset: 0x050, width: 32, access: RW,  reset: 0x00000000, desc: "128-bit Initialization Vector [0..3] (0x50..0x5C)" }
+  - { name: DIGEST_0_7,  offset: 0x060, width: 32, access: RO,  reset: 0x00000000, desc: "256-bit SHA256/SM3 Digest Output [0..7] (0x60..0x7C)" }
+  - { name: TRNG_DATA,   offset: 0x100, width: 32, access: RO,  reset: 0x00000000, desc: "OpenSSL RAND_bytes 32-bit hardware random word" }
+  - { name: EFUSE_0_7,   offset: 0x200, width: 32, access: RW,  reset: 0x00000000, desc: "256-bit OTP Efuse array (Write-Once OR-fuse semantics: bits can only transition 0->1)" }

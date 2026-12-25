@@ -1,0 +1,20 @@
+ip: ufs_qspi
+title: "K3x UFS 2.2 (UFSHCI) & QSPI Flash Controllers"
+subsystem: connectivity_sub
+standard_ref: "JEDEC JESD223D UFSHCI v2.1/2.2 + Chipyard/SiFive QSPI Flash Controller Specification"
+base_addr: "0x14010000 (UFS), 0x14018000 (QSPI)"
+registers:
+  - { name: UFS_CAP,      offset: 0x00, width: 32, access: RO,  reset: 0x0187011F, desc: "UFSHCI Host Controller Capabilities (32 UTR slots, 64-bit addressing)" }
+  - { name: UFS_VER,      offset: 0x08, width: 32, access: RO,  reset: 0x00000210, desc: "UFSHCI Version 2.1/2.2" }
+  - { name: UFS_IS,       offset: 0x20, width: 32, access: W1C, reset: 0x00000000, desc: "Interrupt Status (Bit0: UTRCS, Bit10: UCCS)" }
+  - { name: UFS_IE,       offset: 0x24, width: 32, access: RW,  reset: 0x00000000, desc: "Interrupt Enable" }
+  - { name: UFS_HCS,      offset: 0x30, width: 32, access: RO,  reset: 0x0000000F, desc: "Host Controller Status (DP=1, UTRLRDY=1, UTMRLRDY=1, UCRDY=1)" }
+  - { name: UFS_HCE,      offset: 0x34, width: 32, access: RW,  reset: 0x00000000, desc: "Bit0: Host Controller Enable" }
+  - { name: UFS_UTRLBA,   offset: 0x50, width: 32, access: RW,  reset: 0x00000000, desc: "UTP Transfer Request List Base Address [31:0]" }
+  - { name: UFS_UTRLDBR,  offset: 0x58, width: 32, access: RW,  reset: 0x00000000, desc: "UTP Transfer Request List Doorbell Register" }
+  - { name: UFS_UICCMD,   offset: 0x90, width: 32, access: RW,  reset: 0x00000000, desc: "UIC Command (DME_LINKSTARTUP = 0x16)" }
+  - { name: QSPI_SCKDIV,  offset: 0x00, width: 32, access: RW,  reset: 0x00000003, desc: "SiFive QSPI Serial Clock Divisor" }
+  - { name: QSPI_CSMODE,  offset: 0x18, width: 32, access: RW,  reset: 0x00000000, desc: "Chip Select Mode (AUTO/HOLD/OFF)" }
+  - { name: QSPI_TXDATA,  offset: 0x48, width: 32, access: RW,  reset: 0x00000000, desc: "Transmit Data FIFO (Read returns Bit31=FULL)" }
+  - { name: QSPI_RXDATA,  offset: 0x4C, width: 32, access: RO,  reset: 0x80000000, desc: "Receive Data FIFO (Bit31=EMPTY, Bits[7:0]=DATA)" }
+  - { name: QSPI_FCTRL,   offset: 0x60, width: 32, access: RW,  reset: 0x00000001, desc: "Bit0: Flash XIP Memory-Map Enable" }
